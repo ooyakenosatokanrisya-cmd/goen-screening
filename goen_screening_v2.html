@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="誤嚥スクリーニング">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#4a6b82">
+<title>誤嚥性肺炎リスク 1次スクリーニング</title>
+<style>
+:root{
+  --blue:#4a6b82; --blue-d:#375366; --blue-l:#edf1f4;
+  --ink:#2b3338; --sub:#5f6a70; --line:#d9dcda; --bg:#f4f3f0; --card:#fff;
+  --hi:#9c3d3a; --hi-l:#f6eceb; --mid:#8a6424; --mid-l:#f6f0e3; --lo:#4a7358; --lo-l:#ecf2ed; --none:#5f6a70; --none-l:#ecedeb;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.6}
+button,input,select,textarea{font:inherit;color:inherit}
+input[type=radio]{accent-color:var(--blue)}
+header.top{background:var(--blue);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header.top h1{font-size:18px;margin:0;font-weight:700;flex:1;min-width:220px}
+header.top .sub{font-size:12px;opacity:.9;font-weight:400;display:block}
+.bell{background:#fff;color:var(--blue-d);border:0;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+.bell.alert{background:#f3eedd;color:#6b5720}
+nav.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;overflow-x:auto}
+nav.tabs button{flex:1;min-width:92px;border:0;background:none;padding:12px 6px;font-weight:700;color:var(--sub);border-bottom:4px solid transparent;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{color:var(--blue-d);border-bottom-color:var(--blue)}
+main{max-width:1040px;margin:0 auto;padding:16px 12px 120px}
+h2{font-size:18px;margin:4px 0 12px}
+h3{font-size:16px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.muted{color:var(--sub);font-size:13px}
+.btn{border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;min-height:42px}
+.btn:hover{background:var(--blue-d)}
+.btn.ghost{background:#fff;color:var(--blue-d)}
+.btn.ghost:hover{background:var(--blue-l)}
+.btn.gray{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.red{background:#fff;color:var(--hi);border-color:var(--hi)}
+.btn.sm{padding:5px 10px;min-height:34px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],input[type=date],input[type=number],select,textarea{border:1px solid #b3b9b8;border-radius:8px;padding:8px 10px;background:#fff;min-height:42px;max-width:100%}
+textarea{width:100%;min-height:70px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--sub);font-weight:700}
+label.f>*{font-size:16px;font-weight:400;color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.tile{border-radius:10px;padding:10px 12px;border:1px solid var(--line);background:#fff;cursor:pointer;text-align:left}
+.tile b{display:block;font-size:26px;line-height:1.2}
+.tile span{font-size:13px;font-weight:700}
+.tile.hi{background:var(--hi-l);border-color:#dfc2c0;color:var(--hi)}
+.tile.mid{background:var(--mid-l);border-color:#e0d2b3;color:var(--mid)}
+.tile.lo{background:var(--lo-l);border-color:#c5d6ca;color:var(--lo)}
+.tile.none{background:var(--none-l);color:var(--none)}
+.tile.due{background:#f3eedd;border-color:#d9cda3;color:#6b5720}
+.tile.sel{outline:3px solid var(--blue)}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.badge.hi{background:var(--hi);color:#fff}
+.badge.mid{background:var(--mid);color:#fff}
+.badge.lo{background:var(--lo);color:#fff}
+.badge.none{background:var(--none-l);color:var(--none);border:1px solid #cdd1cf}
+.badge.tmp{background:#fff;color:var(--sub);border:1px dashed var(--sub)}
+.badge.due{background:#f3eedd;color:#6b5720;border:1px solid #d9cda3}
+.badge.over{background:var(--hi-l);color:var(--hi);border:1px solid #dfc2c0}
+.badge.link{background:var(--blue-l);color:var(--blue-d);border:1px solid #c7d3db}
+.res{display:grid;grid-template-columns:minmax(150px,1.5fr) 110px minmax(150px,1.2fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-left:8px solid var(--none);border-radius:8px;background:#fff;margin-bottom:8px}
+.res.hi{border-left-color:var(--hi)} .res.mid{border-left-color:var(--mid)} .res.lo{border-left-color:var(--lo)}
+.res .nm{font-weight:700;font-size:17px}
+.res .score{font-size:24px;font-weight:700;line-height:1}
+.res .score small{font-size:12px;color:var(--sub);font-weight:400}
+.res .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:720px){.res{grid-template-columns:1fr 100px}.res .acts{grid-column:1/-1;justify-content:flex-start}}
+.sec{border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:12px;overflow:hidden}
+.sec>header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--blue-l);cursor:pointer;flex-wrap:wrap}
+.sec>header h3{margin:0;flex:1}
+.sec .body{padding:12px 14px}
+.sec.closed .body{display:none}
+.q{padding:10px 0;border-top:1px dashed var(--line)}
+.q:first-of-type{border-top:0}
+.q .qt{font-weight:700;margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.q .qt .clr{font-size:13px;font-weight:400;color:var(--blue-d);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:6px;cursor:pointer;background:#fff}
+.opt input{margin-top:5px;width:18px;height:18px;flex:none}
+.opt .tx{flex:1}
+.opt .pt{font-weight:700;color:var(--sub);white-space:nowrap}
+.opt.on{border-color:var(--blue);background:var(--blue-l)}
+.opt.on .pt{color:var(--blue-d)}
+.opt.ro{cursor:default}
+.scorebar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--blue);padding:10px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;z-index:30;box-shadow:0 -4px 14px rgba(0,0,0,.12)}
+.scorebar .big{font-size:28px;font-weight:700;line-height:1}
+.scorebar .big small{font-size:14px;color:var(--sub);font-weight:400}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:700;color:var(--sub);min-height:38px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.rec{border-color:var(--blue);color:var(--blue-d)}
+.note{background:#f3eedd;border:1px solid #d9cda3;border-radius:8px;padding:8px 12px;font-size:14px;margin-bottom:10px}
+.info{background:var(--blue-l);border:1px solid #c7d3db;border-radius:8px;padding:8px 12px;font-size:14px;margin-bottom:10px}
+.overlay{position:fixed;inset:0;background:rgba(15,30,40,.55);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:24px 10px;overflow:auto}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:12px;max-width:720px;width:100%;padding:18px}
+.modal h2{margin-top:0}
+.modal .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.duerow{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2b3338;color:#fff;padding:10px 18px;border-radius:999px;z-index:60;display:none;font-weight:700;max-width:90%}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.t th{background:var(--blue-l)}
+.linkcard{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.linkcard .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.tog{border:2px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer;color:var(--sub);min-height:42px}
+.tog.on{border-color:var(--blue);background:var(--blue);color:#fff}
+.byrow{background:#f6f6f3;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:4px}
+.bar{background:#e6e7e3;border-radius:4px;height:14px;min-width:90px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.bar i.hi{background:var(--hi)} .bar i.mid{background:var(--mid)} .bar i.lo{background:var(--lo)} .bar i.none{background:#9aa3a6}
+table.t td.num,table.t th.num{text-align:center;white-space:nowrap}
+table.t td.c1{background:var(--mid-l)} table.t td.c2{background:var(--hi-l);font-weight:700}
+table.t tr.sum td{font-weight:700;background:#f6f6f3}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff}
+.kpi b{display:block;font-size:24px;line-height:1.3}
+.kpi span{font-size:13px;color:var(--sub);font-weight:700}
+.whobar{position:sticky;top:var(--tabh,49px);z-index:15;background:var(--blue-d);color:#fff;border-radius:0 0 10px 10px;padding:8px 16px;margin:-16px 0 12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.whobar .lb{font-size:12px;opacity:.85}
+.whobar .nm{font-size:20px;font-weight:700;line-height:1.3}
+.whobar .pl{font-size:14px}
+.whobar button{margin-left:auto;background:#fff;color:var(--blue-d);border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;min-height:36px}
+/* ---- 改良版で足したもの ---- */
+input,select,textarea{scroll-margin-top:130px;scroll-margin-bottom:150px}
+.saveind{font-size:12.5px;font-weight:700;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.saveind.ok{background:#e6efe8;color:#2d5a3f;border-color:#e6efe8}
+.saveind.ng{background:#fff;color:var(--hi);border-color:#fff}
+.savebn{background:var(--hi-l);border:2px solid var(--hi);color:#5e211f;border-radius:10px;padding:10px 14px;margin:10px auto;max-width:1016px;font-size:14.5px}
+#saveBanner{padding:0 12px}
+.tlab{font-size:13px;font-weight:700;color:var(--sub);margin:2px 0 6px}
+.tile.tmpt{background:#fff;border:2px dashed var(--sub);color:var(--ink)}
+.tile.attnt{background:var(--hi-l);border-color:#dfc2c0;color:var(--hi)}
+.rc{border:1px solid var(--line);border-left:8px solid var(--none);border-radius:10px;background:#fff;margin-bottom:10px;padding:10px 12px}
+.rc.hi{border-left-color:var(--hi)} .rc.mid{border-left-color:var(--mid)} .rc.lo{border-left-color:var(--lo)}
+.rch{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.rch .nm{font-weight:700;font-size:18px}
+.rch .acts{display:flex;gap:6px;flex-wrap:wrap}
+.rcb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:720px){.rcb{grid-template-columns:1fr}}
+.bx{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fbfbf9}
+.bxt{font-size:12.5px;font-weight:700;color:var(--sub);border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:5px}
+.bxm{margin-bottom:2px}
+.bx .score{font-size:24px;font-weight:700;line-height:1.2}
+.bx .score small{font-size:12px;color:var(--sub);font-weight:400}
+.past{font-size:13px;color:var(--sub);border-left:4px solid #b3b9b8;padding-left:8px;margin-top:4px}
+.attn{background:var(--hi-l);border:1.5px solid #dfc2c0;border-left:6px solid var(--hi);border-radius:8px;padding:8px 12px;margin-top:8px;font-size:14.5px;color:#5e211f}
+.attn .muted{color:#6b4a48}
+.fl{margin:4px 0 0;padding-left:20px}
+.fl li{margin-bottom:2px}
+.badge.tmp{background:#fff;color:var(--ink);border:1.5px dashed var(--sub)}
+.dt{background:#f6f6f3;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:2px 0 6px}
+.dtt{font-size:13px;font-weight:700;color:var(--sub);margin-bottom:4px}
+.ck{display:flex;gap:8px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.ck input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--blue)}
+.dt input[type=text],.linkcard input[type=text],#attnCard input[type=text]{width:100%}
+details.oh{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:8px;background:#fff}
+details.oh summary{cursor:pointer;font-weight:700;color:var(--blue-d)}
+.ohg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.qst{font-size:12px;padding:1px 8px}
+.mlist{display:flex;flex-direction:column;gap:6px}
+.mrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mro{font-weight:700;min-width:92px}
+.flash{outline:3px solid var(--mid);outline-offset:3px;border-radius:8px}
+.q,.sec,#attnCard,#missCard{scroll-margin-top:calc(var(--tabh,49px) + 64px)}
+.asklist{margin:6px 0 0;padding-left:22px;font-size:14.5px}
+.asklist li{margin-bottom:4px}
+.whobar .wst{font-size:13px;background:rgba(255,255,255,.16);border-radius:999px;padding:3px 10px}
+.whobar .wst .badge{background:#fff}
+.scorebar .sbr{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;min-width:160px}
+.btn.attnb{background:var(--hi);border-color:var(--hi);color:#fff}
+.btn.attnb:hover{background:#7f2f2c}
+main .card{max-width:100%;overflow-x:auto}
+#finMsg{min-width:230px}
+.scorebar .sbc{flex:1;font-size:15px;white-space:nowrap}
+@media(max-width:640px){
+  .scorebar{padding:6px 10px;gap:8px;flex-wrap:nowrap}
+  .scorebar .sbr .btn{padding:4px 8px;min-height:34px;font-size:13px;white-space:nowrap}
+  .whobar .wst{display:none}
+  .whobar .pl{font-size:12.5px}
+  .whobar button{padding:4px 8px;min-height:32px;font-size:13px}
+  nav.tabs button{min-width:74px;padding:10px 4px;font-size:14px}
+  .scorebar .big{font-size:20px}
+  .scorebar .muted{font-size:11.5px}
+  .scorebar .sbr{min-width:0;justify-content:flex-start}
+  .whobar{padding:6px 10px;gap:8px}
+  .whobar .nm{font-size:17px}
+  .whobar .lb{display:none}
+  header.top h1{min-width:0}
+}
+#printArea{display:none}
+@media print{
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block;padding:0;font-size:12px;color:#000}
+  #printArea h1{font-size:16px;margin:0 0 6px}
+  #printArea table.t th{background:#eee}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>誤嚥性肺炎リスク 1次スクリーニング<span class="sub">介護老人保健施設おおやけの里　多職種で評価して、ハイリスクの方を見つける</span></h1>
+  <span class="saveind" id="saveInd"></span>
+  <button class="bell" id="bell" data-act="showDue">お知らせ</button>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-tab="home">一覧</button>
+  <button data-tab="eval">評価する</button>
+  <button data-tab="link">つなぐ</button>
+  <button data-tab="stats">統計</button>
+  <button data-tab="people">利用者</button>
+  <button data-tab="set">設定・保存</button>
+</nav>
+<div id="saveBanner"></div>
+<main id="main"></main>
+<div class="scorebar" id="scorebar" style="display:none"></div>
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div id="toast"></div>
+<div id="printArea"></div>
+<input type="file" id="fileIn" accept=".json,.txt,application/json,text/plain" style="display:none">
+
+<script>
+"use strict";
+/* ===================== 評価項目（Excel「スクリーニングシート」の内容。配点は変えていない。直した言い方は「設定・保存」に書いてある） ===================== */
+var ROLES=[
+ {k:"base", name:"基本情報", who:"入所のときに相談員が設定します"},
+ {k:"kaigo",name:"介護士", who:"日常の食事動作・様子・唾液"},
+ {k:"nurse",name:"看護師", who:"既往歴の更新・呼吸・のど・口の中・全身状態"},
+ {k:"reha", name:"PT / OT", who:"姿勢・運動・覚醒"},
+ {k:"nutri",name:"管理栄養士", who:"栄養・食形態・水分"}
+];
+var ITEMS=[
+ {k:"age",role:"base",label:"年齢区分",opts:[["80歳未満",0],["80歳〜89歳",1],["90歳以上",2]]},
+ {k:"hist",role:"nurse",label:"誤嚥性肺炎の既往",opts:[["なし",0],["過去1年以上前にあり",2],["直近1年以内にあり、または複数回あり",4]]},
+ {k:"pace",role:"kaigo",label:"食事時間・ペース",opts:[["30分未満でスムーズに完食",0],["30分以上45分未満かかる、または時々早食い・詰め込みがある",1],["45分以上かかる、または頻繁に早食い・過大な一口量で詰め込む",2]]},
+ {k:"behav",role:"kaigo",label:"食事中の挙動",opts:[["ため込み・吐き出し・こぼしなし",0],["時々口の中にため込む、または吐き出し・口からこぼす",1],["頻繁にため込んで飲み込まない、または吐き出し・こぼしが著しい",2]]},
+ {k:"after",role:"kaigo",label:"食後・日常の経過",opts:[["食後の様子に異常なし",0],["食後すぐに横になる傾向がある、または時々微熱（37.0〜37.4℃）が出る",1],["食後常に離床を嫌がり横になる、または頻繁に微熱や不機嫌がみられる",2]]},
+ {k:"cough",role:"nurse",label:"むせ・咳き込み",opts:[["なし",0],["食事中や食後に時々むせる・咳き込む",1],["食事中頻繁にむせる",2],["日常的（非食事時）・夜間にも頻繁にむせや激しい咳き込みがある",3]]},
+ {k:"voice",role:"nurse",label:"声・呼吸音",opts:[["透明感のある声",0],["食事前後に時々湿性嗄声（ガラガラ声・ゴロゴロ音）になる",1],["常時湿性嗄声があり、喉にガラガラ音が溜まっている",2]]},
+ {k:"ohat",role:"nurse",label:"口腔の状態（OHAT合計点からの置きかえ）",ohat:true,opts:[["OHAT合計 0〜2点",0],["OHAT合計 3〜5点（元のシートの表記：軽度〜中等度問題あり）",1],["OHAT合計 6点以上（元のシートの表記：重度問題あり／要歯科連携）",2]]},
+ {k:"sputum",role:"nurse",label:"喀痰の状況",opts:[["痰の自力排出が可能、量・粘性に問題なし",0],["痰の量が増加している、または粘性が高く吸引・排出に時間を要する",1],["自力排出が困難で吸引が頻繁に必要、または著しい粘性痰",2]]},
+ {k:"posture",role:"reha",label:"食事姿勢（体幹・頚部）",opts:[["自立して良好な姿勢（頚部前屈位）を保持できる",0],["食事後半に体幹が傾く、または時々頚部が伸展（顎が上がる）する",1],["食事開始直後から体幹保持困難、または著しい頚部伸展がある",2]]},
+ {k:"arousal",role:"reha",label:"覚醒レベル",opts:[["食事中しっかりと覚醒している",0],["食事開始時または途中で時々傾眠傾向になる",1],["常時強度の傾眠傾向があり、呼びかけや刺激がないと開口・摂取しない",2]]},
+ {k:"motor",role:"reha",label:"運動機能・自力摂取",opts:[["自力摂取が可能、上肢の協調性・食べるペースが良好",0],["一部介助が必要、または麻痺・拘縮により食べるペースの調節が難しい",1],["全介助を要する、または運動障害により安全な口元への運搬が困難",2]]},
+ {k:"saliva",role:"kaigo",label:"唾液処理能力（非侵襲）",opts:[["唾液の自力嚥下がスムーズ",0],["時によだれが口角から垂れる、または唾液嚥下のタイムラグがある",1],["常によだれが垂れ流し状態、または唾液が喉に停滞している",2]]},
+ {k:"form",role:"nutri",label:"食形態の適合・残留",opts:[["現在の食形態で問題なく完食、口腔内残留なし",0],["食後に軽度の口腔内残留がある、または食形態の見直しを検討中",1],["食後に著明な口腔内残留（ポケット形成）がある、または形態不適合が明白",2]]},
+ {k:"weight",role:"nutri",label:"栄養状態・体重推移",opts:[["体重維持（過去1〜3ヶ月で変化なし）",0],["直近1〜3ヶ月で1%〜3%未満の体重減少、または低栄養の疑い",1],["直近1〜3ヶ月で3%以上の体重減少、または著しい低栄養",2]]},
+ {k:"water",role:"nutri",label:"水分補給・とろみ",opts:[["とろみなし／適切なとろみでむせなく水分摂取可能",0],["水分摂取時に時々むせる、またはとろみ調整の難しさを感じる",1],["とろみ水分の摂取時にも頻繁にむせる、または強い摂取拒否がある",2]]}
+];
+var MAX=ITEMS.reduce(function(s,it){return s+it.opts[it.opts.length-1][1];},0); /* 35点 */
+var FLOORS=["本館4階","本館3階","本館2階","新館3階","新館2階"];
+var LV={hi:{name:"高リスク",mark:"▲",act:"系列病院STへのカンファレンス相談（2週に1回）。食事風景の動画（30秒〜1分）を準備。"},
+        mid:{name:"中リスク",mark:"◆",act:"施設内の多職種（看護・PT/OT・栄養・介護）でケア調整。1〜2週間後に再評価。"},
+        lo:{name:"低リスク",mark:"●",act:"通常のケアを継続。月1回の定期再評価。"},
+        none:{name:"確定した評価なし",mark:"－",act:""}};
+var LT={meal:"ミールラウンド",st:"STカンファレンス"};
+/* 評価文・換算・注意所見の表示ルールの版。確定した評価に、この版と境界値を一緒に残す */
+var SCHEME="2026-11-28";
+/* OHAT（口腔アセスメント）の8項目。0＝健全・1＝やや不良・2＝病的 */
+var OHAT_ITEMS=[["lip","口唇"],["tongue","舌"],["gum","歯肉・粘膜"],["saliva","唾液"],["teeth","残存歯"],["denture","義歯"],["clean","口腔清掃"],["pain","歯痛"]];
+var OHAT_LV=["健全","やや不良","病的"];
+/* 注意所見として合計点とは別に出す選択肢。
+   施設内の表示ルールであり、医学的な基準ではない（医師・言語聴覚士などの確認が必要）。
+   観察項目は「いちばん重い選択肢」、むせ・咳き込みは「頻繁」と書かれた2点以上。年齢区分と既往は対象外。 */
+var ATTN_FROM={cough:2};
+var ATTN_SKIP={age:1,hist:1};
+var ATTN_ST=["未確認","確認ずみ（報告はまだ）","報告ずみ","対応ずみ"];
+function itemOf(k){for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].k===k)return ITEMS[i];return null;}
+function roleOf(k){for(var i=0;i<ROLES.length;i++)if(ROLES[i].k===k)return ROLES[i];return null;}
+function maxOf(it){return it.opts[it.opts.length-1][1];}
+function optOf(it,v){for(var i=0;i<it.opts.length;i++)if(it.opts[i][1]===v)return it.opts[i];return null;}
+function validAns(it,v){return typeof v==="number"&&!!optOf(it,v);}
+/* 「A、またはB」と書かれた選択肢を、AとBに分ける（どちらに該当したかを残すため。点数は変えない） */
+function partsOf(it,v){var o=optOf(it,v);if(!o)return [];var p=o[0].split("、または");return p.length>1?p:[];}
+
+/* ===================== データ（この端末のこのブラウザの中だけに保存） ===================== */
+var KEY="goen_screening_v1";            /* 保存の名前は前の版と同じ（前の版のデータをそのまま読む） */
+var KEY_PREV=KEY+"_before_restore";     /* 控えを読み込む直前のデータ（取り消し用） */
+var storageOK=true, fresh=false, loadError="", loadWarn=[], brokenRaw=null, saveBlocked=false;
+var saveState={ok:null,at:null,msg:""};
+function blank(){return {v:2,residents:[],assessments:[],links:[],settings:{alertDays:7,mid:7,high:14,notify:false,lastNames:{},lastBackup:""}};}
+
+var RE_D=/^\d{4}-\d{2}-\d{2}$/;
+function vDate(s){if(typeof s!=="string"||!RE_D.test(s))return "";var p=s.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);return (d.getFullYear()===+p[0]&&d.getMonth()===+p[1]-1&&d.getDate()===+p[2])?s:"";}
+function vStr(s,n){return (s==null||typeof s==="object")?"":String(s).slice(0,n||200);}
+function vInt(v,lo,hi){var n=typeof v==="number"?v:((typeof v==="string"&&v.trim()!=="")?Number(v):NaN);return (isFinite(n)&&Math.round(n)===n&&n>=lo&&n<=hi)?n:null;}
+function vNum(v){return (typeof v==="number"&&isFinite(v))?v:0;}
+function isObj(x){return !!x&&typeof x==="object"&&!Array.isArray(x);}
+function vLevel(x){return (x==="lo"||x==="mid"||x==="hi")?x:null;}
+function vAnswers(src,warn,tag){
+  var out={},ans=isObj(src)?src:{};
+  ITEMS.forEach(function(it){var v=ans[it.k];if(v===undefined||v===null)return;
+    if(validAns(it,v))out[it.k]=v;else if(warn)warn.push(tag+"「"+it.label+"」の値が正しくないため、未入力にしました");});
+  return out;
+}
+function vOhatItems(src){var o={};if(isObj(src))OHAT_ITEMS.forEach(function(x){var v=vInt(src[x[0]],0,2);if(v!==null)o[x[0]]=v;});return o;}
+function vDetail(src){var o={};if(isObj(src))ITEMS.forEach(function(it){var d=src[it.k];if(isObj(d)){var p=Array.isArray(d.parts)?d.parts.slice(0,6).map(function(b){return !!b;}):[];var n=vStr(d.note,500);if(p.some(function(b){return b;})||n)o[it.k]={parts:p,note:n};}});return o;}
+function vCrit(c){if(!isObj(c))return null;var m=vInt(c.mid,1,MAX-1),h=vInt(c.high,2,MAX);if(m===null||h===null||m>=h)return null;return {mid:m,high:h,max:vInt(c.max,1,999)||MAX,scheme:vStr(c.scheme,20)};}
+function vSnap(s){ /* 確定したときの記録。合計点か判定が読めないものは使わない */
+  if(!isObj(s))return null;var t=vInt(s.total,0,MAX),lv=vLevel(s.level);if(t===null||!lv)return null;
+  var o={total:t,level:lv,criteria:vCrit(s.criteria),at:vStr(s.at,40),answers:vAnswers(s.answers),ohatTotal:"",ohatItems:vOhatItems(s.ohatItems),detail:vDetail(s.detail),findings:[],nextDate:vDate(s.nextDate)};
+  var ot=vInt(s.ohatTotal,0,16);if(ot!==null)o.ohatTotal=ot;
+  if(Array.isArray(s.findings))o.findings=s.findings.filter(isObj).slice(0,30).map(function(f){return {k:vStr(f.k,20),label:vStr(f.label,60),text:vStr(f.text,200)};});
+  if(s.unconfirmedAt)o.unconfirmedAt=vStr(s.unconfirmedAt,40);
+  return o;
+}
+/* 読み込むデータの形と値を確かめ、使える形に作り直す。今のデータには触らない。
+   形が違うときは ok:false（読み込まない）。値がおかしい所は未入力にして warns に残す。 */
+function validateData(d){
+  var E=[],W=[],out=blank();
+  function fail(){return {ok:false,errors:E,warns:W,data:null};}
+  if(!isObj(d)){E.push("データの形が違います");return fail();}
+  if(!Array.isArray(d.residents))E.push("利用者の一覧がありません");
+  if(!Array.isArray(d.assessments))E.push("評価の一覧がありません");
+  if(d.links!=null&&!Array.isArray(d.links))E.push("つなぐ記録の形が違います");
+  if(E.length)return fail();
+  var ids={},aids={},lids={};
+  d.residents.forEach(function(r,i){
+    if(!isObj(r)||typeof r.id!=="string"||!r.id||typeof r.name!=="string"||!r.name.trim()){E.push("利用者 "+(i+1)+"件目：IDか氏名がありません");return;}
+    if(ids[r.id]){E.push("利用者のIDが重なっています（"+(i+1)+"件目）");return;}ids[r.id]=1;
+    var n={id:r.id,name:vStr(r.name,60),kana:vStr(r.kana,60),floor:vStr(r.floor,20),room:vStr(r.room,20),birth:vDate(r.birth),active:r.active!==false,
+           admit:vDate(r.admit),discharge:vDate(r.discharge),ageBand:vInt(r.ageBand,0,2),hist:null,baseBy:vStr(r.baseBy,40),baseDate:vDate(r.baseDate)};
+    var hs=vInt(r.hist,0,4);if(hs===0||hs===2||hs===4)n.hist=hs;else if(r.hist!=null)W.push(n.name+" さん：既往の値が正しくないため、未設定にしました");
+    if(r.sample)n.sample=true;
+    if(isObj(r.histUpd))n.histUpd={name:vStr(r.histUpd.name,40),date:vDate(r.histUpd.date)};
+    var st=[];
+    if(Array.isArray(r.stays))r.stays.forEach(function(x){if(isObj(x)){var s={admit:vDate(x.admit),discharge:vDate(x.discharge)};if(s.admit||s.discharge)st.push(s);}});
+    else if(n.admit||n.discharge)st.push({admit:n.admit,discharge:n.discharge});   /* 古い形（入所日が1つ）を入所歴の形に直す */
+    setStays(n,st);
+    out.residents.push(n);
+  });
+  d.assessments.forEach(function(a,i){
+    if(!isObj(a)||typeof a.id!=="string"||!a.id){E.push("評価 "+(i+1)+"件目：IDがありません");return;}
+    if(aids[a.id]){E.push("評価のIDが重なっています（"+(i+1)+"件目）");return;}
+    if(!ids[a.residentId]){W.push("利用者が見つからない評価を1件、読み込みませんでした");return;}
+    var dt=vDate(a.date);if(!dt){W.push("評価日が正しくない評価を1件、読み込みませんでした");return;}
+    aids[a.id]=1;
+    var n={id:a.id,residentId:a.residentId,date:dt,answers:vAnswers(a.answers,W,jp(dt)+" の評価："),ohatTotal:"",ohatItems:vOhatItems(a.ohatItems),detail:vDetail(a.detail),by:{},
+           nextDate:vDate(a.nextDate),nextReason:vStr(a.nextReason,300),nextManual:!!a.nextManual,nextAuto:!!a.nextAuto,memo:vStr(a.memo,2000),status:a.status==="done"?"done":"draft",createdAt:vNum(a.createdAt)};
+    var ot=vInt(a.ohatTotal,0,16);if(ot!==null)n.ohatTotal=ot;
+    if(isObj(a.by))ROLES.forEach(function(ro){var b=a.by[ro.k];if(isObj(b))n.by[ro.k]={name:vStr(b.name,40),date:vDate(b.date)};});
+    if(isObj(a.attn))n.attn={status:ATTN_ST.indexOf(a.attn.status)>=0?a.attn.status:ATTN_ST[0],reportTo:vStr(a.attn.reportTo,80),owner:vStr(a.attn.owner,40),due:vDate(a.attn.due),note:vStr(a.attn.note,1000)};
+    if(n.status==="done"){
+      var t=vInt(a.total,0,MAX);if(t!==null)n.total=t;
+      var lv=vLevel(a.level);if(lv)n.level=lv;
+      if(typeof a.doneAt==="number"&&isFinite(a.doneAt))n.doneAt=a.doneAt;
+      var sn=vSnap(a.snap);if(sn)n.snap=sn;     /* 古いデータには無い。無いものを作って埋めることはしない */
+    }
+    if(Array.isArray(a.revisions)){var rv=a.revisions.map(vSnap).filter(Boolean).slice(-20);if(rv.length)n.revisions=rv;}
+    if(Array.isArray(a.nextLog)){var nl=a.nextLog.filter(isObj).slice(-30).map(function(x){return {at:vStr(x.at,40),from:vDate(x.from),to:vDate(x.to),reason:vStr(x.reason,300),by:vStr(x.by,40)};});if(nl.length)n.nextLog=nl;}
+    out.assessments.push(n);
+  });
+  (d.links||[]).forEach(function(l){
+    if(!isObj(l)||typeof l.id!=="string"||!l.id||lids[l.id]||!ids[l.residentId]||(l.type!=="meal"&&l.type!=="st")){W.push("つなぐ記録を1件、読み込みませんでした");return;}
+    lids[l.id]=1;
+    out.links.push({id:l.id,residentId:l.residentId,type:l.type,planned:vDate(l.planned),video:!!l.video,memo:vStr(l.memo,500),owner:vStr(l.owner,40),status:l.status==="done"?"done":"open",
+      result:vStr(l.result,2000),doneDate:vDate(l.doneDate),createdAt:vNum(l.createdAt),score:vInt(l.score,0,MAX),level:vLevel(l.level)||"none"});
+  });
+  if(E.length)return fail();
+  var s=isObj(d.settings)?d.settings:{};
+  if([3,5,7,10,14].indexOf(s.alertDays)>=0)out.settings.alertDays=s.alertDays;
+  var m=vInt(s.mid,1,MAX-1),h=vInt(s.high,2,MAX);
+  if(m!==null&&h!==null&&m<h){out.settings.mid=m;out.settings.high=h;}
+  else if(s.mid!=null||s.high!=null)W.push("判定の点数の設定が正しくないため、はじめの設定（中7点から・高14点から）にしました");
+  out.settings.notify=!!s.notify;out.settings.lastBackup=vDate(s.lastBackup);
+  var seen={},W2=[];W.forEach(function(x){if(!seen[x]){seen[x]=1;W2.push(x);}});
+  return {ok:true,errors:[],warns:W2,data:out};
+}
+function load(){
+  var s=null;
+  try{s=localStorage.getItem(KEY);}catch(e){storageOK=false;fresh=true;return blank();}
+  if(s===null){fresh=true;return blank();}
+  var d=null;try{d=JSON.parse(s);}catch(e){}
+  var v=d?validateData(d):{ok:false,errors:["保存されていたデータを読めませんでした"]};
+  if(!v.ok){ /* 読めないデータは上書きしない。別の名前で残し、保存を止める */
+    loadError=v.errors.join(" ／ ");brokenRaw=s;saveBlocked=true;
+    try{localStorage.setItem(KEY+"_broken_"+Date.now(),s);}catch(e){}
+    return blank();
+  }
+  loadWarn=v.warns;
+  return v.data;
+}
+/* 保存。書いたあとに読み直して、同じ内容になっているときだけ「保存済み」とする */
+function save(){
+  if(saveBlocked){saveState={ok:false,at:saveState.at,msg:"読めなかったデータを守るため、保存を止めています"};updSave();return false;}
+  try{
+    var s=JSON.stringify(db);
+    localStorage.setItem(KEY,s);
+    if(localStorage.getItem(KEY)!==s)throw new Error("verify");
+    saveState={ok:true,at:new Date(),msg:""};storageOK=true;
+  }catch(e){
+    saveState={ok:false,at:saveState.at,msg:(e&&e.name==="QuotaExceededError")?"保存できる量がいっぱいです":"この端末に保存できませんでした"};
+  }
+  updSave();return saveState.ok;
+}
+function hm(d){return pad(d.getHours())+":"+pad(d.getMinutes());}
+function fmtAt(iso){if(!iso)return "－";var d=new Date(iso);if(isNaN(d.getTime()))return "－";return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+" "+hm(d);}
+function updSave(){
+  var el=$("saveInd"),bn=$("saveBanner");if(!el||!bn)return;
+  if(saveState.ok===true){el.className="saveind ok";el.textContent="✓ この端末に保存済み "+hm(saveState.at);bn.innerHTML="";}
+  else if(saveState.ok===false){el.className="saveind ng";el.textContent="！ 保存できていません";
+    bn.innerHTML='<div class="savebn"><strong>！ 保存できていません。</strong>'+esc(saveState.msg)+'。入力した内容は、この画面を開いている間は残っています。画面を閉じる前に、下のどれかを行ってください。'+
+      (saveState.at?'<br>最後に保存できた時刻：'+hm(saveState.at):'<br>この画面を開いてから、まだ一度も保存できていません。')+
+      '<div class="row" style="margin-top:8px">'+(saveBlocked?'':'<button class="btn sm" data-act="retrySave">もう一度保存する</button>')+'<button class="btn sm ghost" data-act="backup">控えを書き出す</button><button class="btn sm ghost" data-act="backupText">控えを文字で表示する</button></div></div>';}
+  else{el.className="saveind";el.textContent=fresh?"この端末に保存（まだ保存なし）":"この端末のデータを開きました";bn.innerHTML="";}
+}
+/* 保存できたときだけ、できたと伝える */
+function okToast(msg){toast(saveState.ok===false?"保存できていません。画面の上の案内を見てください":msg);}
+var db=load();
+var ui={tab:"home",lvF:"all",floorF:"",q:"",sort:"score",evalId:null,open:{},linkShowDone:false,pFloor:null,attnSig:""};
+
+/* ===================== 小さな道具 ===================== */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function pad(n){return (n<10?"0":"")+n;}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function today(){return ymd(new Date());}
+function toDate(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function addDays(s,n){var d=toDate(s);d.setDate(d.getDate()+n);return ymd(d);}
+function addMonths(s,n){var d=toDate(s);var day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);var last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return ymd(d);}
+function diffDays(a,b){return Math.round((toDate(a)-toDate(b))/86400000);}
+function jp(s){if(!s)return "－";var p=s.split("-");return (+p[0])+"/"+(+p[1])+"/"+(+p[2]);}
+function ageAt(birth,on){var b=toDate(birth),d=toDate(on);var a=d.getFullYear()-b.getFullYear();if(d.getMonth()<b.getMonth()||(d.getMonth()===b.getMonth()&&d.getDate()<b.getDate()))a--;return a;}
+function toast(msg){var t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(function(){t.style.display="none";},2400);}
+function resOf(id){for(var i=0;i<db.residents.length;i++)if(db.residents[i].id===id)return db.residents[i];return null;}
+function asOf(id){for(var i=0;i<db.assessments.length;i++)if(db.assessments[i].id===id)return db.assessments[i];return null;}
+function place(r){return esc(r.floor||"")+(r.room?"　"+esc(r.room)+"号室":"");}
+/* 入所歴：r.stays=[{admit,discharge}]（古い順）。r.admit / r.discharge は今回（いちばん新しい）入所の日 */
+function setStays(r,st){
+  st=st.filter(function(x){return x.admit||x.discharge;}).sort(function(a,b){return (a.admit||"")<(b.admit||"")?-1:1;});
+  r.stays=st;var l=st[st.length-1];r.admit=l?l.admit:"";r.discharge=l?l.discharge:"";
+}
+function stayNo(r,date){var n=0;(r.stays||[]).forEach(function(x,i){if(x.admit&&x.admit<=date)n=i+1;});return n||((r.stays||[]).length?1:0);}
+function stayAt(r,date){var n=stayNo(r,date);return n?r.stays[n-1]:{admit:"",discharge:""};}
+function curAs(resId){var r=resOf(resId),as=listAs(resId);return r&&r.admit?as.filter(function(a){return a.date>=r.admit;}):as;}
+function isActive(r){return r.active!==false&&!(r.discharge&&r.discharge<=today());}
+function activeRes(){return db.residents.filter(isActive);}
+function bandOf(r,date){if(r.birth){var ag=ageAt(r.birth,date);return ag>=90?2:(ag>=80?1:0);}return (r.ageBand===0||r.ageBand===1||r.ageBand===2)?r.ageBand:null;}
+/* 利用者の基本情報（相談員が設定）を評価に入れる */
+function baseInto(a,r,withHist){
+  var b=bandOf(r,a.date);if(b!==null)a.answers.age=b;
+  if(withHist&&r.hist!=null)a.answers.hist=r.hist;
+  if(r.baseBy||r.baseDate)a.by.base={name:r.baseBy||"",date:r.baseDate||""};
+}
+/* 看護師が評価の中で既往歴を変えたら、利用者の基本情報も更新する（いちばん新しい評価のときだけ） */
+function histToRes(a){
+  var r=resOf(a.residentId);if(!r)return;var l=listAs(r.id)[0];if(!l||l.id!==a.id||a.answers.hist==null||r.hist===a.answers.hist)return;
+  r.hist=a.answers.hist;r.histUpd={name:(a.by.nurse||{}).name||"",date:today()};
+}
+
+/* ===================== 採点と判定 ===================== */
+function ohatBand(total){if(total===""||total==null||isNaN(total))return null;total=+total;return total<=2?0:(total<=5?1:2);}
+/* 入力の集計。未入力（値なし）と0点を分けて数える。判定はここでは出さない */
+function calc(a){
+  var total=0,n=0,byRole={},missing=[];
+  ROLES.forEach(function(r){byRole[r.k]={n:0,all:0,pts:0};});
+  ITEMS.forEach(function(it){
+    byRole[it.role].all++;
+    var v=a.answers[it.k];
+    if(validAns(it,v)){total+=v;n++;byRole[it.role].n++;byRole[it.role].pts+=v;}
+    else missing.push(it);
+  });
+  return {total:total,n:n,all:ITEMS.length,complete:n===ITEMS.length,byRole:byRole,missing:missing};
+}
+function critNow(){return {mid:db.settings.mid,high:db.settings.high,max:MAX,scheme:SCHEME};}
+function levelOf(total,crit){var s=crit||db.settings;return total>=s.high?"hi":(total>=s.mid?"mid":"lo");}
+function critText(c){return c?("中リスク"+c.mid+"点から・高リスク"+c.high+"点から"):"当時の基準不明";}
+function sameCrit(c){return !!c&&c.mid===db.settings.mid&&c.high===db.settings.high;}
+function ohatTwo(a){var o=a.ohatItems||{};return OHAT_ITEMS.filter(function(x){return o[x[0]]===2;}).map(function(x){return x[1];});}
+function ohatRec(a){var o=a.ohatItems||{},n=0,sum=0;OHAT_ITEMS.forEach(function(x){if(o[x[0]]===0||o[x[0]]===1||o[x[0]]===2){n++;sum+=o[x[0]];}});return {n:n,sum:sum,all:OHAT_ITEMS.length};}
+/* 注意所見：合計点とは別に、該当した選択肢そのものを出す。緊急度や食事の可否は判断しない */
+function findings(a){
+  var f=[];
+  ITEMS.forEach(function(it){
+    if(ATTN_SKIP[it.k])return;var v=a.answers[it.k];if(!validAns(it,v))return;
+    var from=ATTN_FROM[it.k]!=null?ATTN_FROM[it.k]:maxOf(it);
+    if(v>=from)f.push({k:it.k,label:it.label,text:it.ohat?("OHAT合計 "+a.ohatTotal+"点（6点以上）"):optOf(it,v)[0]});
+  });
+  var two=ohatTwo(a);if(two.length)f.push({k:"ohat2",label:"OHATで2点（病的）の項目",text:two.join("、")});
+  return f;
+}
+function findingsOf(a){return (a.status==="done"&&a.snap&&a.snap.findings)?a.snap.findings:findings(a);}
+function attnSt(a){return (a.attn&&a.attn.status)||ATTN_ST[0];}
+function attnOpen(a){return findingsOf(a).length>0&&attnSt(a)!=="対応ずみ";}
+/* 確定した評価の結果。確定したときに残した合計点・判定・基準をそのまま使う（いまの設定で計算し直さない）。
+   古いデータで基準が残っていないときは crit:null（当時の基準不明）。ref は、いまの基準で計算した参考値 */
+function resultOf(a){
+  if(a.status!=="done")return null;
+  if(a.snap)return {total:a.snap.total,level:a.snap.level,crit:a.snap.criteria||null,at:a.snap.at,ref:levelOf(a.snap.total)};
+  var c=calc(a),total=(typeof a.total==="number")?a.total:(c.complete?c.total:null);
+  return {total:total,level:a.level||null,crit:null,at:a.doneAt?new Date(a.doneAt).toISOString():"",ref:total==null?null:levelOf(total)};
+}
+function makeSnap(a,at){
+  var c=calc(a),cr=critNow();
+  return {total:c.total,level:levelOf(c.total,cr),criteria:cr,at:at||new Date().toISOString(),answers:JSON.parse(JSON.stringify(a.answers)),
+          ohatTotal:a.ohatTotal,ohatItems:JSON.parse(JSON.stringify(a.ohatItems||{})),detail:JSON.parse(JSON.stringify(a.detail||{})),findings:findings(a),nextDate:a.nextDate||""};
+}
+function listAs(resId){
+  return db.assessments.filter(function(a){return a.residentId===resId;})
+    .sort(function(x,y){return x.date===y.date?(y.createdAt-x.createdAt):(x.date<y.date?1:-1);});
+}
+/* 一覧に出す1人分の状況。「前回の確定結果」と「今回の入力状況」を分けて持つ。
+   判定（level）は、今回の入所で確定した評価だけから決める。入力途中の評価は判定に使わない */
+function statusOf(r){
+  var cur=curAs(r.id),all=listAs(r.id),conf=null,draft=null,past=null,i;
+  for(i=0;i<cur.length;i++){if(cur[i].status==="done"){if(!conf)conf=cur[i];}else if(!draft)draft=cur[i];}
+  if(r.admit){for(i=0;i<all.length;i++){if(all[i].date<r.admit&&all[i].status==="done"){past=all[i];break;}}}
+  var st={r:r,conf:conf,res:conf?resultOf(conf):null,draft:draft,dc:draft?calc(draft):null,past:past,count:all.length,level:"none",next:null,dd:null,due:null,
+          cf:conf?findingsOf(conf):[],df:draft?findings(draft):[]};
+  st.level=(st.res&&st.res.level)||"none";
+  st.attn=(conf&&attnOpen(conf))||(draft&&attnOpen(draft))||false;
+  if(conf&&conf.nextDate){st.next=conf.nextDate;st.dd=diffDays(st.next,today());
+    st.due=st.dd<0?"over":(st.dd===0?"today":(st.dd<=db.settings.alertDays?"soon":null));}
+  return st;
+}
+function allStatus(){return activeRes().map(statusOf);}
+function openLinks(resId){return db.links.filter(function(l){return l.residentId===resId&&l.status==="open";});}
+function dueText(st){
+  if(!st.next)return "";
+  if(st.dd<0)return '<span class="badge over">期限切れ '+(-st.dd)+'日</span>';
+  if(st.dd===0)return '<span class="badge over">今日が評価日</span>';
+  if(st.dd<=db.settings.alertDays)return '<span class="badge due">あと'+st.dd+'日</span>';
+  return "";
+}
+function lvBadge(level){return '<span class="badge '+level+'">'+LV[level].mark+" "+LV[level].name+'</span>';}
+function holdBadge(c){return '<span class="badge tmp">入力途中・判定保留</span> <strong>'+c.n+' / '+c.all+' 項目</strong>';}
+/* 確定結果の表示。判定が残っていないときは「判定の記録なし」。基準が残っていないときは「当時の基準不明」 */
+function resBadge(x){return (x.level?lvBadge(x.level):'<span class="badge none">－ 判定の記録なし</span>')+(x.crit?'':' <span class="badge tmp">当時の基準不明</span>');}
+function refNote(x){
+  if(!x.ref||x.level===x.ref)return "";
+  return '<div class="muted">いまの基準（'+critText(critNow())+'）で計算した参考：'+LV[x.ref].name+'。確定した結果は変わりません。</div>';
+}
+function resText(x){return (x.total==null?"合計の記録なし":x.total+"点")+" "+(x.level?LV[x.level].name:"判定の記録なし");}
+function missText(c){var m=ROLES.filter(function(ro){return c.byRole[ro.k].n<c.byRole[ro.k].all;}).map(function(ro){return ro.name+" "+(c.byRole[ro.k].all-c.byRole[ro.k].n)+"項目";});return m.length?m.join("、"):"なし";}
+function noteUse(){return 'この点数と判定は、<strong>施設内で確認の順番をそろえるための目安</strong>です。診断ではありません。食事の安全を保証するものでもありません。配点（'+MAX+'点満点）と境界（'+critText(critNow())+'）は、この施設のシートの決まりで、学会などが認めた基準ではありません。合計点が低くても、「注意所見」は別に確認してください。';}
+
+/* ===================== 画面の切り替え ===================== */
+function go(tab){ui.tab=tab;render();window.scrollTo(0,0);}
+function render(){
+  var tabs=$("tabs").children;for(var i=0;i<tabs.length;i++)tabs[i].classList.toggle("on",tabs[i].getAttribute("data-tab")===ui.tab);
+  $("scorebar").style.display="none";$("main").style.paddingBottom="";ui.attnSig="";
+  document.documentElement.style.setProperty("--tabh",$("tabs").offsetHeight+"px");
+  var m=$("main");
+  if(ui.tab==="home")m.innerHTML=vHome();
+  else if(ui.tab==="eval")m.innerHTML=vEval();
+  else if(ui.tab==="link")m.innerHTML=vLink();
+  else if(ui.tab==="people")m.innerHTML=vPeople();
+  else if(ui.tab==="stats")m.innerHTML=vStats();
+  else m.innerHTML=vSet();
+  if(ui.tab==="eval"&&ui.evalId&&asOf(ui.evalId)&&asOf(ui.evalId).status!=="done")updScore();
+  updBell();
+}
+function dueLists(){
+  var all=allStatus();
+  return {over:all.filter(function(s){return s.due==="over";}).sort(function(a,b){return a.dd-b.dd;}),
+          today:all.filter(function(s){return s.due==="today";}),
+          soon:all.filter(function(s){return s.due==="soon";}).sort(function(a,b){return a.dd-b.dd;}),
+          draft:all.filter(function(s){return !!s.draft;}),
+          attn:all.filter(function(s){return s.attn;}),
+          none:all.filter(function(s){return !s.conf&&!s.draft;})};
+}
+function updBell(){
+  var d=dueLists(),n=d.over.length+d.today.length+d.soon.length;
+  var b=$("bell");b.textContent=n?("お知らせ "+n+"件"):"お知らせ";b.classList.toggle("alert",n>0);
+}
+
+/* ===================== 一覧 ===================== */
+function vHome(){
+  var all=allStatus();
+  if(!db.residents.length){
+    return storeNote()+'<div class="card"><h2>はじめに</h2><p>まだ利用者が登録されていません。</p>'+
+      '<div class="row"><button class="btn" data-act="addRes">利用者を登録する</button>'+
+      '<button class="btn ghost" data-act="sample">見本データを入れて試す</button></div>'+
+      '<p class="muted">見本データは、あとで「設定・保存」から消せます。</p></div>';
+  }
+  var cnt={hi:0,mid:0,lo:0,none:0,draft:0,attn:0,due:0};
+  all.forEach(function(s){cnt[s.level]++;if(s.draft)cnt.draft++;if(s.attn)cnt.attn++;if(s.due)cnt.due++;});
+  var h=storeNote();
+  if(db.residents.some(function(r){return r.sample;}))h+='<div class="note row"><span class="grow">見本データ（「見本　○○」さん）が入っています。本番で使う前に消してください。</span><button class="btn sm gray" data-act="delSample">見本データだけ消す</button></div>';
+  h+='<div class="tlab">確定した結果の人数（今回の入所で、いちばん新しい確定した評価。入力途中の評価は数えていません）</div><div class="tiles">';
+  [["hi","高リスク"],["mid","中リスク"],["lo","低リスク"],["none","確定した評価なし"]].forEach(function(t){
+    h+='<button class="tile '+t[0]+(ui.lvF===t[0]?" sel":"")+'" data-act="lvF" data-v="'+t[0]+'"><span>'+LV[t[0]].mark+" "+t[1]+'</span><b>'+cnt[t[0]]+'<small style="font-size:14px"> 名</small></b></button>';
+  });
+  h+='</div><div class="tlab">確認が必要な人（上の人数と重なります）</div><div class="tiles">';
+  [["draft","入力途中・判定保留","tmpt"],["attn","！ 注意所見あり（対応ずみを除く）","attnt"],["due","評価日が近い・過ぎた","due"]].forEach(function(t){
+    h+='<button class="tile '+t[2]+(ui.lvF===t[0]?" sel":"")+'" data-act="lvF" data-v="'+t[0]+'"><span>'+t[1]+'</span><b>'+cnt[t[0]]+'<small style="font-size:14px"> 名</small></b></button>';
+  });
+  h+='</div><div class="card"><div class="row">'+
+     '<div class="chips"><button class="chip'+(ui.lvF==="all"?" on":"")+'" data-act="lvF" data-v="all">全員（'+all.length+'名）</button></div>'+
+     '<select id="floorF" data-chg="floorF"><option value="">全フロア</option>'+FLOORS.map(function(f){return '<option'+(ui.floorF===f?" selected":"")+'>'+f+'</option>';}).join("")+'</select>'+
+     '<select id="sortF" data-chg="sort"><option value="score"'+(ui.sort==="score"?" selected":"")+'>確定した点数が高い順</option><option value="next"'+(ui.sort==="next"?" selected":"")+'>次回評価日が近い順</option><option value="room"'+(ui.sort==="room"?" selected":"")+'>フロア・居室の順</option></select>'+
+     '<input type="text" id="qF" placeholder="氏名でさがす" value="'+esc(ui.q)+'" data-inp="q" class="grow">'+
+     '<button class="btn ghost" data-act="printList">この一覧を印刷</button></div></div>';
+  var list=filtered(all);
+  h+='<div id="resList">'+(list.length?list.map(resRow).join(""):'<div class="card muted">あてはまる利用者はいません。</div>')+'</div>';
+  return h+'<div class="info" style="margin-top:12px">'+noteUse()+'</div>';
+}
+function filtered(all){
+  var list=all.filter(function(s){
+    if(ui.lvF==="due"){if(!s.due)return false;}
+    else if(ui.lvF==="draft"){if(!s.draft)return false;}
+    else if(ui.lvF==="attn"){if(!s.attn)return false;}
+    else if(ui.lvF!=="all"&&s.level!==ui.lvF)return false;
+    if(ui.floorF&&s.r.floor!==ui.floorF)return false;
+    if(ui.q&&(s.r.name+(s.r.kana||"")).indexOf(ui.q)<0)return false;
+    return true;});
+  list.sort(function(a,b){
+    if(ui.sort==="next"){var x=a.next||"9999",y=b.next||"9999";return x<y?-1:(x>y?1:0);}
+    if(ui.sort==="room")return resSort(a.r,b.r);
+    var sa=(a.res&&a.res.total!=null)?a.res.total:-1,sb=(b.res&&b.res.total!=null)?b.res.total:-1;return sb-sa||resSort(a.r,b.r);});
+  return list;
+}
+/* 前回の確定結果（今回の入所の中で）。過去の入所の結果は、はっきり分けて書く */
+function confBox(s){
+  var h='<div class="bx"><div class="bxt">前回の確定結果（今回の入所）</div>';
+  if(s.conf){var x=s.res;
+    h+='<div class="bxm"><span class="score">'+(x.total==null?"－":x.total)+'<small> / '+MAX+'点</small></span> '+resBadge(x)+'</div>'+
+       '<div class="muted">評価日 '+jp(s.conf.date)+'　確定 '+fmtAt(x.at)+'</div>'+refNote(x)+
+       '<div class="muted">次回の評価日（定期）：'+(s.next?jp(s.next)+' '+dueText(s):'未設定')+'</div>';
+  }else{
+    h+='<div class="bxm"><span class="badge none">－ 今回の入所で確定した評価はありません</span></div>';
+    if(s.past){var p=resultOf(s.past);h+='<div class="past">過去の入所（'+stayNo(s.r,s.past.date)+'回目）の最後の確定：'+resText(p)+'（'+jp(s.past.date)+'）<br>今回の入所の結果ではありません。</div>';}
+  }
+  return h+'</div>';
+}
+function draftBox(s){
+  var h='<div class="bx"><div class="bxt">今回の入力状況</div>';
+  if(s.draft){h+='<div class="bxm">'+holdBadge(s.dc)+'</div><div class="muted">入力を始めた評価日 '+jp(s.draft.date)+'</div><div class="muted">未入力：'+missText(s.dc)+'</div>';}
+  else h+='<div class="bxm muted">入力中の評価はありません</div>';
+  return h+'</div>';
+}
+function attnBox(s){
+  if(!s.cf.length&&!s.df.length)return "";
+  var h='<div class="attn"><strong>！ 注意所見（合計点とは別に確認）</strong>';
+  if(s.df.length)h+='<div>今回の入力（途中）：'+s.df.map(function(f){return esc(f.label);}).join("、")+'　<span class="badge tmp">確認状況：'+esc(attnSt(s.draft))+'</span></div>';
+  if(s.cf.length)h+='<div>前回の確定（'+jp(s.conf.date)+'）：'+s.cf.map(function(f){return esc(f.label);}).join("、")+'　<span class="badge tmp">確認状況：'+esc(attnSt(s.conf))+'</span></div>';
+  var w=[];[s.draft,s.conf].forEach(function(a){if(a&&a.attn&&findingsOf(a).length&&(a.attn.owner||a.attn.due||a.attn.reportTo))w.push((a.attn.reportTo?"報告先 "+esc(a.attn.reportTo)+"　":"")+(a.attn.owner?"担当 "+esc(a.attn.owner)+"　":"")+(a.attn.due?"対応期限 "+jp(a.attn.due):""));});
+  if(w.length)h+='<div class="muted">'+w.join(" ／ ")+'</div>';
+  return h+'</div>';
+}
+function nextBox(s){
+  var links=openLinks(s.r.id);if(!links.length)return "";
+  return '<div class="muted">次の対応：'+links.map(function(l){return '<span class="badge link">'+LT[l.type]+'</span> '+(l.planned?"予定 "+jp(l.planned):"予定日 未設定")+(l.owner?"・担当 "+esc(l.owner):"");}).join("　")+'</div>';
+}
+function resRow(s){
+  var r=s.r;
+  var h='<div class="rc '+s.level+'"><div class="rch"><div><span class="nm">'+esc(r.name)+'</span> <span class="muted">'+place(r)+(r.admit?'　入所 '+jp(r.admit)+((r.stays||[]).length>1?'（'+r.stays.length+'回目の入所）':''):'')+'</span></div>'+
+    '<div class="acts"><button class="btn sm" data-act="startEval" data-id="'+r.id+'">'+(s.draft?"つづきを入力":"評価する")+'</button>'+
+    (s.count?'<button class="btn sm ghost" data-act="history" data-id="'+r.id+'">過去の記録</button>':'')+
+    ((s.conf||s.draft)?'<button class="btn sm ghost" data-act="linkModal" data-id="'+r.id+'">つなぐ</button>':'')+'</div></div>'+
+    '<div class="rcb">'+confBox(s)+draftBox(s)+'</div>'+attnBox(s)+nextBox(s)+'</div>';
+  return h;
+}
+var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var isHomeApp=navigator.standalone===true||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);
+function storeNote(){
+  var h="";
+  if(loadError)h+='<div class="savebn"><strong>！ 保存されていたデータを読めませんでした。</strong>（'+esc(loadError)+'）<br>元のデータは<strong>上書きしていません</strong>。今は何も入っていない状態で開いており、保存を止めています。先に元のデータを書き出してから、控えを読み込むか、新しく始めてください。'+
+    '<div class="row" style="margin-top:8px"><button class="btn sm" data-act="dlBroken">読めなかったデータを書き出す</button><button class="btn sm ghost" data-act="restore">控えのファイルを読み込む</button><button class="btn sm ghost" data-act="restoreText">控えの文字を読み込む</button><button class="btn sm red" data-act="newStart">新しく始める（保存を再開）</button></div></div>';
+  if(loadWarn.length)h+='<div class="note"><strong>開いたデータの中に、正しくない値がありました。</strong>その部分は未入力として扱っています。<ul style="margin:6px 0 0;padding-left:20px">'+loadWarn.slice(0,8).map(function(w){return '<li>'+esc(w)+'</li>';}).join("")+(loadWarn.length>8?'<li>ほか '+(loadWarn.length-8)+'件</li>':'')+'</ul><button class="btn sm gray" data-act="hideWarn" style="margin-top:6px">この案内を消す</button></div>';
+  if(isIOS&&!isHomeApp)h+='<div class="note"><strong>ホーム画面のアイコンから開いてください。</strong>今はSafariで開いています。Safariのままだと、7日ほど使わないときにデータが消えることがあります。また、Safariで入れたデータは、ホーム画面のアイコンから開いたときには出ません。<br>入れ方：Safariの共有ボタン（四角から矢印が出ている印）→「ホーム画面に追加」。</div>';
+  if(storageOK&&!loadError&&db.assessments.length){var lb=db.settings.lastBackup,dd=lb?diffDays(today(),lb):null;
+    if(dd===null||dd>=7)h+='<div class="note row"><span class="grow">'+(dd===null?"まだ一度も控えを保存していません。":"控えを保存してから "+dd+"日たっています。")+'週に1回、控えを保存してください。</span><button class="btn sm gray" data-act="backup">控えを保存する</button></div>';}
+  return h+(storageOK?"":'<div class="note">この開き方では、端末にデータを保存できません。ページを閉じると入力が消えます。「設定・保存」から控えを保存してください。</div>');
+}
+
+/* ===================== 評価する ===================== */
+function vEval(){
+  var a=ui.evalId?asOf(ui.evalId):null;
+  if(!a){
+    var rs=activeRes();
+    if(!rs.length)return '<div class="card"><p>先に利用者を登録してください。</p><button class="btn" data-act="addRes">利用者を登録する</button></div>';
+    var h0='<div class="card"><h2>だれを評価しますか</h2><div class="row"><select id="floorPick" data-chg="floorF"><option value="">全フロア</option>'+FLOORS.map(function(f){return '<option'+(ui.floorF===f?" selected":"")+'>'+f+'</option>';}).join("")+'</select></div></div>';
+    var list=allStatus().filter(function(s){return !ui.floorF||s.r.floor===ui.floorF;});
+    list.sort(function(x,y){return (y.draft?1:0)-(x.draft?1:0)||resSort(x.r,y.r);});
+    return h0+list.map(resRow).join("");
+  }
+  var r=resOf(a.residentId)||{id:"",name:"（削除された利用者）"};
+  var wb='<div class="whobar"><span class="lb">評価する人</span><span class="nm">'+esc(r.name)+' さん</span><span class="pl">'+place(r)+'</span><span class="wst" id="wbProg"></span><button data-act="closeEval">一覧へもどる</button></div>';
+  if(a.status==="done"){ /* 確定した評価は、そのままでは直せない。取り消してから直す */
+    return wb+'<div class="card">'+sheetHtml(a).replace("<h1>","<h2>").replace("</h1>","</h2>")+
+      '<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="printAs" data-id="'+a.id+'">印刷</button><button class="btn ghost" data-act="changeNext" data-id="'+a.id+'">次回の評価日を変更する</button><button class="btn gray" data-act="unconfirm" data-id="'+a.id+'">確定を取り消して直す</button><button class="btn" data-act="closeEval">一覧へもどる</button></div></div>';
+  }
+  var st=statusOf(r);
+  var prev=listAs(a.residentId).filter(function(x){return x.status==="done"&&x.id!==a.id&&x.date<=a.date;})[0]||null;
+  var h=wb+'<div class="card"><div class="rcb">'+confBox(st)+'<div class="bx"><div class="bxt">今回の入力状況</div><div id="curBox"></div></div></div>'+
+    '<div class="row" style="margin-top:10px"><div class="grow muted">評価日（職種ごとの「評価した日」のうち、いちばん新しい日）：<strong id="asDate" style="color:var(--ink)">'+jp(a.date)+'</strong></div></div>'+
+    '<p class="muted" style="margin:6px 0 0">自分の職種のところだけ入力すれば大丈夫です。えらぶたびに、この端末に保存します。ほかの職種は、あとから同じ端末のこの画面でつづきを入力します。<strong>16項目が全部入るまで、判定は出ません。</strong></p></div>';
+  ROLES.forEach(function(ro){
+    var closed=ui.open[ro.k]===false;
+    h+='<section class="sec'+(closed?" closed":"")+'" id="sec_'+ro.k+'"><header data-act="toggleSec" data-k="'+ro.k+'"><h3>'+ro.name+'　<span class="muted" style="font-weight:400">'+ro.who+'</span></h3><span id="prog_'+ro.k+'"></span></header><div class="body">';
+    var by=a.by[ro.k]||{};
+    if(ro.k==="base")h+='<div class="byrow row"><span class="grow">設定した相談員：<strong>'+(by.name?esc(by.name):"（未入力）")+'</strong>'+(by.date?'　設定した日：'+jp(by.date):'')+'</span><button class="btn sm ghost" data-act="editRes" data-id="'+a.residentId+'">基本情報を直す</button></div>';
+    else h+='<div class="byrow row"><label class="f">評価した人（'+ro.name+'）<input type="text" value="'+esc(by.name||"")+'" data-by="'+ro.k+'" placeholder="例：山田" style="width:220px"></label>'+
+       '<label class="f">評価した日<input type="date" value="'+(by.date||"")+'" data-byd="'+ro.k+'" id="byd_'+ro.k+'"></label></div>';
+    ITEMS.filter(function(it){return it.role===ro.k;}).forEach(function(it){h+=qHtml(a,it,r,prev);});
+    h+='</div></section>';
+  });
+  h+='<div class="card" id="attnCard"></div>';
+  h+='<div class="card" id="nextCard"><h3>次回の評価日（定期の再評価）</h3><div id="nextHint" class="info" style="margin-bottom:8px"></div><div class="row">'+
+     '<label class="f">次回の評価日<input type="date" id="nextDate" value="'+(a.nextDate||"")+'" data-fld="nextDate"></label>'+
+     '<div class="chips" id="nextChips"></div></div>'+
+     '<label class="f" style="margin-top:10px">この日にした理由（めやすと違う日にしたときに書きます）<input type="text" data-fld="nextReason" value="'+esc(a.nextReason||"")+'" placeholder="例：来週のミールラウンドのあとに合わせる"></label>'+
+     '<p class="muted" style="margin:8px 0 0">ここは、決まった間隔で行う再評価の予定です。状態が変わったときの確認・報告の期限は、上の「注意所見」の「対応期限」に書きます。</p></div>';
+  h+='<div class="card"><label class="f">気づいたこと（メモ）<textarea data-fld="memo" placeholder="例：昼食の後半にむせが増える">'+esc(a.memo||"")+'</textarea></label></div>';
+  h+='<div class="card" id="missCard"></div>';
+  h+='<div class="card"><div class="row"><div class="grow" id="finMsg"></div><button class="btn" id="finBtn" data-act="finish">この評価を確定する</button></div></div>';
+  h+='<div class="info">'+noteUse()+'</div>';
+  return h;
+}
+/* 「A、またはB」のどちらに該当したか、具体的に見たこと。点数は変えない */
+function dtHtml(a,it){
+  var v=a.answers[it.k];if(it.k==="age"||it.ohat||!validAns(it,v))return "";
+  var ps=partsOf(it,v);if(!ps.length&&v===0)return "";
+  var d=(a.detail||{})[it.k]||{parts:[],note:""},h='<div class="dt">';
+  if(ps.length)h+='<div class="dtt">どれにあてはまりましたか（あてはまるもの全部に印。点数は変わりません）</div>'+ps.map(function(p,i){return '<label class="ck"><input type="checkbox" data-dp="'+it.k+'" data-i="'+i+'"'+(d.parts[i]?" checked":"")+'><span>'+esc(p)+'</span></label>';}).join("");
+  h+='<label class="f" style="margin-top:6px">具体的に見たこと（いつ・どのくらい）<input type="text" data-dn="'+it.k+'" value="'+esc(d.note||"")+'" placeholder="例：昼食で2回"></label></div>';
+  return h;
+}
+function ohatHtml(a){
+  var o=a.ohatItems||{},rec=ohatRec(a),all=rec.n===rec.all;
+  var h='<div class="info"><strong>OHAT（口腔アセスメント）そのものの評価と、このアプリの点数は別のものです。</strong><br>OHATは、8項目をそれぞれ 0＝健全・1＝やや不良・2＝病的 でつけます。下の「このアプリでの点数」は、OHATの合計点を、この施設のシートの決まりで0〜2点に置きかえたものです。OHATの合計が低くても、<strong>2点（病的）の項目が1つでもあれば、合計点とは別に確認が必要</strong>です。</div>'+
+    '<label class="f" style="margin-bottom:8px">OHAT合計点（0〜16点）<input type="number" min="0" max="16" step="1" inputmode="numeric" id="ohatTotal" value="'+(a.ohatTotal===""||a.ohatTotal==null?"":a.ohatTotal)+'" data-ohat="1" style="max-width:140px"'+(all?" readonly":"")+'></label>'+
+    '<details class="oh"'+(rec.n?" open":"")+'><summary>OHATの項目ごとの点を記録する（任意。記録しない項目は「未記録」のまま）</summary><div class="ohg">'+
+    OHAT_ITEMS.map(function(x){var v=o[x[0]];return '<label class="f">'+x[1]+'<select data-oi="'+x[0]+'"><option value="">未記録</option>'+[0,1,2].map(function(n){return '<option value="'+n+'"'+(v===n?" selected":"")+'>'+n+'　'+OHAT_LV[n]+'</option>';}).join("")+'</select></label>';}).join("")+
+    '</div><p class="muted" style="margin:6px 0 0">8項目を全部記録すると、合計点は自動で入ります。一部だけ記録したときは、合計点を上の欄に入れてください。</p></details><div id="ohatMsg"></div>'+
+    '<div class="dtt" style="margin-top:8px">このアプリでの点数（OHAT合計点からの置きかえ）</div>';
+  return h;
+}
+function qHtml(a,it,r,prev){
+  var v=a.answers[it.k];
+  var h='<div class="q" id="q_'+it.k+'"><div class="qt">'+esc(it.label)+' <span class="badge tmp qst" id="qs_'+it.k+'"></span>';
+  if(!it.ohat&&it.k!=="age")h+='<button class="clr" data-act="clearQ" data-k="'+it.k+'">選択を消す（未入力にもどす）</button>';
+  if(prev&&validAns(it,prev.answers[it.k]))h+='<span class="muted" style="font-weight:400">'+(r.admit&&prev.date<r.admit?"過去の入所":"前回")+'（'+jp(prev.date)+'）：'+prev.answers[it.k]+'点</span>';
+  h+='</div>';
+  if(it.k==="age"&&r&&r.birth)h+='<div class="muted" style="margin-bottom:6px">生年月日から計算すると、評価日の年齢は '+ageAt(r.birth,a.date)+'歳です。</div>';
+  if(it.k==="hist"&&r){var hu=r.histUpd;h+='<div class="info">入所のときに相談員が入力した内容が入っています。変わったときは<strong>看護師が選び直してください</strong>。利用者の基本情報も一緒に更新されます。'+(hu?'<br>前回の更新：'+jp(hu.date)+(hu.name?'（'+esc(hu.name)+'）':''):'')+'</div>';}
+  if(it.k==="age"){
+    if(v==null)h+='<div class="note">年齢区分がまだ設定されていません。「基本情報を直す」から設定してください。</div>';
+    it.opts.forEach(function(o){h+='<div class="opt ro'+(v===o[1]?" on":"")+'"><span class="tx">'+esc(o[0])+'</span><span class="pt">'+o[1]+'点</span></div>';});
+  }else if(it.ohat){
+    h+=ohatHtml(a);
+    it.opts.forEach(function(o){h+='<div class="opt ro'+(v===o[1]?" on":"")+'" data-ob="'+o[1]+'"><span class="tx">'+esc(o[0])+'</span><span class="pt">'+o[1]+'点</span></div>';});
+  }else{
+    it.opts.forEach(function(o){h+='<label class="opt'+(v===o[1]?" on":"")+'"><input type="radio" name="q_'+it.k+'" value="'+o[1]+'"'+(v===o[1]?" checked":"")+' data-q="'+it.k+'"><span class="tx">'+esc(o[0])+'</span><span class="pt">'+o[1]+'点</span></label>';});
+    h+='<div id="dt_'+it.k+'">'+dtHtml(a,it)+'</div>';
+  }
+  return h+'</div>';
+}
+/* 次回評価日。シートに書かれている間隔だけを使い、書かれていない間隔は自動で入れない */
+function nextRule(level){
+  if(level==="lo")return "低リスク：シートの決まりは「月1回の定期再評価」です。1か月後を自動で入れています。変更できます。";
+  if(level==="mid")return "中リスク：シートの決まりは「1〜2週間後に再評価」です。「1週間後」か「2週間後」をえらんでください。自動では入れません。";
+  return "高リスク：シートには、高リスクの再評価の間隔が書かれていません（STカンファレンスは2週に1回）。施設で決めた日を入れてください。自動では入れません。";
+}
+function attnFields(a){
+  var t=a.attn||{},id=a.id;
+  return '<div class="row" style="margin-top:8px">'+
+    '<label class="f">確認状況<select data-ata="'+id+'" data-at="status">'+ATTN_ST.map(function(x){return '<option'+(attnSt(a)===x?" selected":"")+'>'+x+'</option>';}).join("")+'</select></label>'+
+    '<label class="f">報告先<input type="text" data-ata="'+id+'" data-at="reportTo" value="'+esc(t.reportTo||"")+'" placeholder="例：看護主任" style="width:170px"></label>'+
+    '<label class="f">担当者<input type="text" data-ata="'+id+'" data-at="owner" value="'+esc(t.owner||"")+'" placeholder="例：山田" style="width:150px"></label>'+
+    '<label class="f">対応期限<input type="date" data-ata="'+id+'" data-at="due" value="'+(t.due||"")+'"></label></div>'+
+    '<label class="f" style="margin-top:8px">確認したこと・対応のメモ<input type="text" data-ata="'+id+'" data-at="note" value="'+esc(t.note||"")+'"></label>';
+}
+function findList(f){return '<ul class="fl">'+f.map(function(x){return '<li><strong>'+esc(x.label)+'</strong>：'+esc(x.text)+'</li>';}).join("")+'</ul>';}
+function attnNote(){return '<p class="muted" style="margin:8px 0 0">注意所見は、いちばん重い選択肢（むせ・咳き込みは「頻繁」以上）がえらばれた項目と、OHATで2点（病的）の項目を、そのまま並べたものです。<strong>緊急度や、食事をしてよいかどうかは、このアプリでは判断しません。</strong>報告と対応は、施設の決まりに沿って行ってください。</p>';}
+function updScore(){
+  var a=asOf(ui.evalId);if(!a||a.status==="done")return;var c=calc(a),lv=c.complete?levelOf(c.total):null,f=findings(a);
+  ROLES.forEach(function(ro){var b=c.byRole[ro.k],el=$("prog_"+ro.k);if(!el)return;
+    el.innerHTML=b.n===b.all?'<span class="badge lo">✓ 入力ずみ '+b.pts+'点</span>':'<span class="badge tmp">未入力 '+(b.all-b.n)+' ／ '+b.all+' 項目</span>';});
+  ITEMS.forEach(function(it){var e=$("qs_"+it.k);if(e){var ok=validAns(it,a.answers[it.k]);e.textContent=ok?"":"未入力";e.style.display=ok?"none":"";}});
+  var hold=holdBadge(c),wp=$("wbProg");
+  if(wp)wp.innerHTML=c.complete?'<span class="badge tmp">確定前</span> '+c.total+'点':'入力途中・判定保留 '+c.n+'/'+c.all;
+  var cb=$("curBox");
+  if(cb)cb.innerHTML=c.complete?'<div class="bxm"><span class="score">'+c.total+'<small> / '+MAX+'点</small></span> '+lvBadge(lv)+' <span class="badge tmp">確定前</span></div><div class="muted">16項目が全部入りました。下の「この評価を確定する」を押すと、確定します。</div>'
+    :'<div class="bxm">'+hold+'</div><div class="muted">未入力：'+missText(c)+'</div><div class="muted">未入力の項目は、0点としては数えていません。</div>';
+  /* 下の帯 */
+  var sb=$("scorebar");sb.style.display="flex";
+  var small=window.innerWidth<=640;
+  if(small)sb.innerHTML='<div class="sbc">'+(c.complete?'<strong>'+c.total+' / '+MAX+'点</strong> '+lvBadge(lv)+' <span class="badge tmp">確定前</span>':'<strong>入力 '+c.n+' / '+c.all+'</strong> <span class="badge tmp">判定保留</span>')+'</div>'+
+    '<div class="sbr">'+(f.length?'<button class="btn sm attnb" data-act="jumpTo" data-to="attnCard">！ 注意 '+f.length+'</button>':'')+(c.complete?'':'<button class="btn sm ghost" data-act="jumpTo" data-to="missCard">未入力 '+(c.all-c.n)+'</button>')+'</div>';
+  else sb.innerHTML=(c.complete
+      ?'<div><div class="muted">合計（確定前）</div><div class="big">'+c.total+'<small> / '+MAX+'点</small></div></div><div>'+lvBadge(lv)+' <span class="badge tmp">確定前</span><div class="muted">入力 '+c.n+' / '+c.all+' 項目</div></div>'
+      :'<div><div class="muted">入力ずみ</div><div class="big">'+c.n+'<small> / '+c.all+' 項目</small></div></div><div><span class="badge tmp">入力途中・判定保留</span><div class="muted">入力ずみの分 '+c.total+'点（判定には使いません）</div></div>')+
+    '<div class="grow sbr">'+(f.length?'<button class="btn sm attnb" data-act="jumpTo" data-to="attnCard">！ 注意所見 '+f.length+'件</button>':'')+
+    (c.complete?'':'<button class="btn sm ghost" data-act="jumpTo" data-to="missCard">未入力 '+(c.all-c.n)+'項目を見る</button>')+'</div>';
+  $("main").style.paddingBottom=(sb.offsetHeight+48)+"px";
+  /* OHAT */
+  var om=$("ohatMsg");
+  if(om){var rec=ohatRec(a),two=ohatTwo(a),m="";
+    if(two.length)m+='<div class="attn"><strong>！ OHATで2点（病的）の項目があります：</strong>'+two.join("、")+'。合計点が低くても、確認が必要です。</div>';
+    if(rec.n===0)m+='<div class="muted">項目ごとの点：未記録（合計点だけの記録です。内訳は合計点から推測しません）</div>';
+    else if(rec.n<rec.all)m+='<div class="muted">項目ごとの点：'+rec.n+' / '+rec.all+' 項目を記録。残りは未記録です。'+((a.ohatTotal!==""&&a.ohatTotal!=null&&rec.sum>a.ohatTotal)?'<br><strong>記録した項目の合計（'+rec.sum+'点）が、入力した合計点（'+a.ohatTotal+'点）より大きくなっています。確かめてください。</strong>':'')+'</div>';
+    else m+='<div class="muted">項目ごとの点：8項目を記録（合計 '+rec.sum+'点。合計点の欄は自動で入っています）</div>';
+    om.innerHTML=m;
+    var oi=$("ohatTotal");if(oi){oi.readOnly=rec.n===rec.all;if(document.activeElement!==oi)oi.value=(a.ohatTotal===""||a.ohatTotal==null)?"":a.ohatTotal;}
+    var ob=a.answers.ohat;$("q_ohat").querySelectorAll(".opt").forEach(function(o){o.classList.toggle("on",validAns(itemOf("ohat"),ob)&&+o.getAttribute("data-ob")===ob);});
+  }
+  /* 注意所見（内容が変わったときだけ書き直す。入力中の欄を消さないため） */
+  var sig=a.id+"|"+f.map(function(x){return x.k+":"+x.text;}).join(";"),ac=$("attnCard");
+  if(ac&&ui.attnSig!==sig){ui.attnSig=sig;
+    ac.innerHTML='<h3>！ 注意所見（合計点とは別に確認する項目）</h3>'+(f.length
+      ?'<div class="attn" style="margin:0 0 4px">'+findList(f)+'</div><div class="dtt">確認と報告の記録（入力途中でも書けます）</div>'+attnFields(a)
+      :'<p style="margin:0">今の入力では、注意所見として出す条件にあてはまる項目はありません。</p><p class="muted" style="margin:4px 0 0">出ていなくても、気になる様子があるときは、施設の決まりに沿って報告してください。</p>')+attnNote();}
+  /* 次回評価日 */
+  var chips=[["1週間後",addDays(a.date,7)],["2週間後",addDays(a.date,14)],["1か月後",addMonths(a.date,1)]];
+  var ch=$("nextChips");if(ch)ch.innerHTML=chips.map(function(x){return '<button class="chip'+(a.nextDate===x[1]?" on":"")+'" data-act="setNext" data-v="'+x[1]+'">'+x[0]+'（'+jp(x[1]).slice(5)+'）</button>';}).join("");
+  var nh=$("nextHint");if(nh)nh.textContent=c.complete?nextRule(lv):"16項目が全部入ると、シートの決まりを表示します。それまでは、判定がないため自動では入れません。";
+  /* 未入力の一覧と、確定 */
+  var mc=$("missCard");
+  if(mc){var need=noBy(a);
+    mc.innerHTML=c.complete&&!need.length?'<h3>✓ 未入力の項目はありません</h3>'
+      :'<h3>まだ入っていないもの</h3>'+(c.missing.length?'<p class="muted" style="margin:0 0 6px">押すと、その項目へ移動します。未入力は0点ではありません。</p><div class="mlist">'+ROLES.map(function(ro){var ms=c.missing.filter(function(it){return it.role===ro.k;});if(!ms.length)return "";
+          return '<div class="mrow"><span class="mro">'+ro.name+'</span>'+ms.map(function(it){return '<button class="chip" data-act="jumpQ" data-k="'+it.k+'">'+esc(it.label)+'</button>';}).join("")+'</div>';}).join("")+'</div>':'')+
+        (need.length?'<p style="margin:8px 0 0">「評価した人」と「評価した日」が入っていない職種：'+need.map(function(n){return '<button class="chip" data-act="jumpTo" data-to="sec_'+roleKeyByName(n)+'">'+n+'</button>';}).join(" ")+'</p>':'');}
+  var fm=$("finMsg"),fb=$("finBtn");
+  if(fm){var why=finishBlock(a,c);
+    if(why.length){fm.innerHTML='<strong>まだ確定できません。</strong><ul style="margin:4px 0 0;padding-left:20px">'+why.map(function(w){return '<li>'+w+'</li>';}).join("")+'</ul>';fb.disabled=true;}
+    else{fm.innerHTML='16項目が全部入りました。<strong>合計 '+c.total+'点・'+LV[lv].name+'</strong>（確定前）。確定すると、このときの回答・合計点・判定・基準（'+critText(critNow())+'）・日時を残します。';fb.disabled=false;}
+  }
+}
+function roleKeyByName(n){for(var i=0;i<ROLES.length;i++)if(ROLES[i].name===n)return ROLES[i].k;return "";}
+function finishBlock(a,c){
+  var why=[];
+  if(!c.complete)why.push("未入力の項目が "+(c.all-c.n)+" あります（"+missText(c)+"）");
+  if(noBy(a).length)why.push("「評価した人」と「評価した日」が入っていない職種があります（"+noBy(a).join("、")+"）");
+  if(!a.nextDate)why.push("次回の評価日が入っていません");
+  return why;
+}
+function newAssessment(resId){return {id:uid(),residentId:resId,date:today(),answers:{},ohatTotal:"",ohatItems:{},detail:{},by:{},nextDate:"",nextReason:"",nextManual:false,nextAuto:false,memo:"",status:"draft",createdAt:Date.now()};}
+function startEval(resId){
+  var st=statusOf(resOf(resId)),a=st.draft;
+  if(!a){
+    var prev=st.conf||listAs(resId)[0],r=resOf(resId);
+    a=newAssessment(resId);
+    if(r)baseInto(a,r,true);
+    if(a.answers.age==null&&prev&&validAns(itemOf("age"),prev.answers.age))a.answers.age=prev.answers.age;
+    if(a.answers.hist==null&&prev&&validAns(itemOf("hist"),prev.answers.hist))a.answers.hist=prev.answers.hist;
+    db.assessments.push(a);save();
+    if(st.conf)toast("新しい評価を始めます。前回の確定結果は、そのまま残ります");
+  }
+  ui.evalId=a.id;ui.open={};go("eval");
+}
+function finish(){
+  var a=asOf(ui.evalId);if(!a||a.status==="done")return;
+  var c=calc(a);if(finishBlock(a,c).length){updScore();return;}
+  a.snap=makeSnap(a);a.status="done";a.total=a.snap.total;a.level=a.snap.level;a.doneAt=Date.now();
+  var ok=save(),r=resOf(a.residentId),id=a.residentId,f=a.snap.findings,lv=a.snap.level;ui.evalId=null;go("home");
+  var h='<h2>評価を確定しました</h2>'+(ok?'':'<div class="savebn"><strong>！ この端末に保存できていません。</strong>画面の上の案内を見て、保存し直すか、控えを書き出してください。</div>')+
+    '<p><strong>'+esc(r.name)+'</strong> さん　'+a.snap.total+' / '+MAX+'点　'+lvBadge(lv)+'</p>'+
+    '<p class="muted" style="margin-top:0">確定 '+fmtAt(a.snap.at)+'　使った基準：'+critText(a.snap.criteria)+'</p>'+
+    '<p>シートに書かれている対応：'+esc(LV[lv].act)+'</p><p>次回の評価日（定期）：<strong>'+jp(a.nextDate)+'</strong></p>'+
+    (f.length?'<div class="attn"><strong>！ 注意所見 '+f.length+'件（合計点とは別に確認）</strong>'+findList(f)+'<div>確認状況：'+esc(attnSt(a))+'</div></div>':'')+
+    '<div class="info">'+noteUse()+'</div>'+
+    '<p class="muted">ミールラウンドやSTカンファレンスの対象に入れるときは、下のボタンを押します。入れるかどうかは、職員が決めてください。</p>'+
+    '<div class="foot"><button class="btn gray" data-act="closeModal">今は入れない</button>'+
+    '<button class="btn ghost" data-act="quickLink" data-id="'+id+'" data-t="meal">ミールラウンドに入れる</button>'+
+    '<button class="btn ghost" data-act="quickLink" data-id="'+id+'" data-t="st">STカンファレンスに入れる</button></div>';
+  modal(h);
+}
+/* 確定を取り消す。取り消す前の記録は消さずに残す */
+function unconfirm(a){
+  var old=a.snap||vSnap({total:a.total,level:a.level,answers:a.answers,ohatTotal:a.ohatTotal,nextDate:a.nextDate,at:a.doneAt?new Date(a.doneAt).toISOString():""});
+  if(old){old=JSON.parse(JSON.stringify(old));old.unconfirmedAt=new Date().toISOString();a.revisions=(a.revisions||[]).concat([old]).slice(-20);}
+  delete a.snap;delete a.total;delete a.level;delete a.doneAt;a.status="draft";
+}
+
+/* ===================== つなぐ（注意所見の確認・ミールラウンド／STカンファレンス） ===================== */
+function addLink(resId,type){
+  if(openLinks(resId).some(function(l){return l.type===type;}))return null;
+  var st=statusOf(resOf(resId));
+  var l={id:uid(),residentId:resId,type:type,planned:"",video:false,memo:"",owner:"",status:"open",result:"",doneDate:"",createdAt:Date.now(),score:(st.res&&st.res.total!=null)?st.res.total:null,level:st.level};
+  db.links.push(l);save();return l;
+}
+function linkOf(id){for(var i=0;i<db.links.length;i++)if(db.links[i].id===id)return db.links[i];return null;}
+function stLine(s){ /* 1行で：前回の確定と今回の入力 */
+  return (s.conf?'前回の確定 '+(s.res.total==null?"－":s.res.total+'点')+' '+resBadge(s.res):'<span class="badge none">－ 確定した評価なし</span>')+(s.draft?' ／ 今回の入力 <span class="badge tmp">入力途中・判定保留 '+s.dc.n+'/'+s.dc.all+'</span>':'');
+}
+function togBtns(resId,m){
+  var ol=openLinks(resId),hasM=ol.some(function(l){return l.type==="meal";}),hasS=ol.some(function(l){return l.type==="st";});
+  return '<button class="tog'+(hasM?" on":"")+'" data-act="togLink" data-id="'+resId+'" data-t="meal"'+(m?' data-m="1"':'')+'>'+(hasM?"✓ ":"")+'ミールラウンド</button>'+
+         '<button class="tog'+(hasS?" on":"")+'" data-act="togLink" data-id="'+resId+'" data-t="st"'+(m?' data-m="1"':'')+'>'+(hasS?"✓ ":"")+'STカンファレンス</button>';
+}
+function attnCards(all,onlyOpen){
+  var h="",n=0;
+  all.forEach(function(s){
+    [[s.draft,"今回の入力（途中）"],[s.conf,"前回の確定"]].forEach(function(p){
+      var a=p[0];if(!a)return;var f=findingsOf(a);if(!f.length)return;if(onlyOpen&&attnSt(a)==="対応ずみ")return;n++;
+      h+='<div class="linkcard"><div class="hd"><strong style="font-size:17px">'+esc(s.r.name)+'</strong><span class="muted">'+place(s.r)+'</span><span class="badge tmp">'+p[1]+'　評価日 '+jp(a.date)+'</span></div>'+
+         '<div class="attn" style="margin:0">'+findList(f)+'</div>'+attnFields(a)+
+         '<div class="row" style="margin-top:8px"><span class="muted">つなぐ：</span>'+togBtns(s.r.id)+'</div></div>';
+    });
+  });
+  return {html:h,n:n};
+}
+function vLink(){
+  var all=allStatus();
+  var h='<div class="info">評価の結果から、確認と報告が必要な人、<strong>ミールラウンド</strong>（施設内で食事の場面を確認）や<strong>STカンファレンス</strong>（系列病院のSTに相談）へつなぐ人をまとめます。<strong>このアプリは、緊急度や食事の可否を判断しません。</strong>つなぐかどうか、いつまでに対応するかは、職員が決めて記録します。</div>';
+  var ac=attnCards(all,true);
+  h+='<div class="card"><div class="row"><h2 class="grow" style="margin:0">！ 注意所見の確認・報告（'+ac.n+'件）</h2><button class="btn ghost sm" data-act="printAttn">印刷</button></div>'+
+     '<p class="muted" style="margin:6px 0 8px">合計点とは別に確認する項目です。確認状況が「対応ずみ」になったものは、ここから消えます（記録は残ります）。対応期限は、定期の再評価日とは別の期限です。</p>'+
+     (ac.n?ac.html:'<p class="muted">確認が必要な注意所見はありません。</p>')+'</div>';
+  ["st","meal"].forEach(function(t){
+    var ls=db.links.filter(function(l){return l.type===t&&l.status==="open"&&resOf(l.residentId);});
+    ls.sort(function(a,b){return (a.planned||"9999")<(b.planned||"9999")?-1:1;});
+    h+='<div class="card"><div class="row"><h2 class="grow" style="margin:0">'+LT[t]+'の対象（'+ls.length+'名）</h2><button class="btn ghost sm" data-act="printLink" data-t="'+t+'">印刷</button></div>';
+    if(!ls.length)h+='<p class="muted">まだ対象の人はいません。下の「候補」からえらんでください。</p>';
+    ls.forEach(function(l){h+=linkCard(l);});
+    h+='</div>';
+  });
+  var cand=all.filter(function(s){return s.level==="hi"||s.level==="mid";}).sort(function(a,b){return (b.res.total||0)-(a.res.total||0);});
+  h+='<div class="card"><h2>候補（確定した結果が高リスク・中リスクの人）</h2><p class="muted" style="margin:0 0 6px">シートでは、高リスクはSTカンファレンスへの相談、中リスクは施設内の多職種でのケア調整とされています。入力途中の評価は、ここには使っていません。</p>';
+  if(!cand.length)h+='<p class="muted">確定した結果が高リスク・中リスクの人はいません。</p>';
+  cand.forEach(function(s){
+    var hasS=openLinks(s.r.id).some(function(l){return l.type==="st";});
+    h+='<div class="duerow"><div><strong>'+esc(s.r.name)+'</strong> <span class="muted">'+place(s.r)+'</span><br>'+stLine(s)+(s.level==="hi"&&!hasS?' <span class="badge over">STカンファレンス未設定</span>':'')+'</div>'+
+       '<div class="row">'+togBtns(s.r.id)+'</div></div>';
+  });
+  h+='<p class="muted" style="margin-top:10px">ほかの人をつなぐときは、「一覧」でその人の「つなぐ」を押してください。</p></div>';
+  var done=db.links.filter(function(l){return l.status==="done"&&resOf(l.residentId);}).sort(function(a,b){return a.doneDate<b.doneDate?1:-1;});
+  h+='<div class="card"><div class="row"><h2 class="grow" style="margin:0">実施した記録（'+done.length+'件）</h2><button class="btn gray sm" data-act="togDone">'+(ui.linkShowDone?"とじる":"ひらく")+'</button></div>';
+  if(ui.linkShowDone){
+    if(!done.length)h+='<p class="muted">まだ記録はありません。</p>';
+    else{h+='<div style="overflow-x:auto"><table class="t" style="margin-top:8px"><tr><th>実施日</th><th>種類</th><th>氏名</th><th>担当者</th><th>対象に入れたときの確定点数</th><th>結果・助言</th></tr>';
+      done.forEach(function(l){var r=resOf(l.residentId);h+='<tr><td>'+jp(l.doneDate)+'</td><td>'+LT[l.type]+'</td><td>'+esc(r.name)+'</td><td>'+esc(l.owner||"")+'</td><td>'+(l.score==null?"－":l.score+"点")+'</td><td>'+esc(l.result||"")+'</td></tr>';});
+      h+='</table></div>';}
+  }
+  return h+'</div>';
+}
+function linkCard(l){
+  var r=resOf(l.residentId),s=statusOf(r);
+  var h='<div class="linkcard"><div class="hd"><strong style="font-size:17px">'+esc(r.name)+'</strong><span class="muted">'+place(r)+'</span><span>'+stLine(s)+'</span></div><div class="row">'+
+    '<label class="f">予定日（期限）<input type="date" value="'+(l.planned||"")+'" data-lk="'+l.id+'" data-lf="planned"></label>'+
+    '<label class="f">担当者<input type="text" value="'+esc(l.owner||"")+'" data-lk="'+l.id+'" data-lf="owner" placeholder="例：山田" style="width:150px"></label>';
+  if(l.type==="st")h+='<label class="f">食事の動画（30秒〜1分）<select data-lk="'+l.id+'" data-lf="video"><option value="0"'+(l.video?"":" selected")+'>まだ</option><option value="1"'+(l.video?" selected":"")+'>準備できた</option></select></label>';
+  h+='<label class="f grow" style="min-width:220px">相談したいこと・見てほしいこと<input type="text" value="'+esc(l.memo||"")+'" data-lk="'+l.id+'" data-lf="memo"></label></div>'+
+    '<div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn sm red" data-act="delLink" data-id="'+l.id+'">対象からはずす</button><button class="btn sm" data-act="doneLink" data-id="'+l.id+'">実施した（結果を書く）</button></div></div>';
+  return h;
+}
+function linkModal(resId){
+  var r=resOf(resId),s=statusOf(r);
+  modal('<h2>'+esc(r.name)+' さんをつなぐ</h2><p>'+stLine(s)+'</p>'+attnBox(s)+
+    '<div class="row" style="margin-top:8px">'+togBtns(resId,true)+'</div>'+
+    '<p class="muted">押すと対象に入ります。もう一度押すとはずれます。予定日・担当者や、注意所見の確認状況は「つなぐ」の画面で入力します。</p>'+
+    '<div class="foot"><button class="btn ghost" data-act="goLink">「つなぐ」の画面へ</button><button class="btn" data-act="closeModal">とじる</button></div>');
+}
+
+/* ===================== 利用者 ===================== */
+function histText(v){var o=null;ITEMS.filter(function(it){return it.k==="hist";})[0].opts.forEach(function(x){if(x[1]===v)o=x;});return o?o[0]:"";}
+function ageText(v){var o=ITEMS[0].opts[v];return o?o[0]:"";}
+function resSort(a,b){var fa=FLOORS.indexOf(a.floor),fb=FLOORS.indexOf(b.floor);return fa!==fb?fa-fb:String(a.room||"").localeCompare(String(b.room||""),"ja",{numeric:true});}
+function vPeople(){
+  var act=activeRes().slice().sort(resSort);
+  var h='<div class="card"><div class="row"><h2 class="grow" style="margin:0">利用者（'+act.length+'名）</h2><button class="btn" data-act="addRes">利用者を登録する</button></div>'+
+    '<p class="muted" style="margin:8px 0 0">入所のときに、相談員が入所日と基本情報（年齢区分・誤嚥性肺炎の既往）を設定します。既往歴は、その後は看護師が更新します。</p></div>';
+  var floors=FLOORS.slice();if(act.some(function(r){return FLOORS.indexOf(r.floor)<0;}))floors.push("");
+  function inFloor(f){return act.filter(function(r){return f?r.floor===f:FLOORS.indexOf(r.floor)<0;});}
+  if(ui.pFloor!==null&&floors.indexOf(ui.pFloor)<0)ui.pFloor=null;
+  h+='<div class="card"><div class="muted" style="margin-bottom:6px;font-weight:700">フロアをえらぶ</div><div class="chips"><button class="chip'+(ui.pFloor===null?" on":"")+'" data-act="pFloor" data-v="*">全フロア（'+act.length+'名）</button>'+
+     floors.map(function(f){return '<button class="chip'+(ui.pFloor===f?" on":"")+'" data-act="pFloor" data-v="'+f+'">'+(f||"フロア未設定")+'（'+inFloor(f).length+'名）</button>';}).join("")+'</div></div>';
+  floors.forEach(function(f){
+    if(ui.pFloor!==null&&ui.pFloor!==f)return;
+    var list=inFloor(f);if(!list.length&&ui.pFloor===null)return;
+    h+='<div class="card"><h3 style="font-size:18px;border-left:7px solid var(--blue);padding-left:9px">'+(f||"フロア未設定")+'（'+list.length+'名）</h3>';
+    if(!list.length){h+='<p class="muted">このフロアに登録されている人はいません。</p></div>';return;}
+    h+='<div style="overflow-x:auto"><table class="t"><tr><th>氏名</th><th>フロア・居室</th><th>入所日</th><th>年齢区分</th><th>誤嚥性肺炎の既往</th><th>設定した相談員</th><th></th></tr>';
+    list.forEach(function(r){var b=bandOf(r,today()),ok=b!==null&&r.hist!=null;
+      h+='<tr><td><strong>'+esc(r.name)+'</strong>'+(r.kana?'<br><span class="muted">'+esc(r.kana)+'</span>':'')+'</td><td>'+place(r)+'</td><td>'+jp(r.admit)+((r.stays||[]).length>1?'<br><span class="muted">'+r.stays.length+'回目の入所</span>':'')+(r.discharge?'<br><span class="muted">退所予定 '+jp(r.discharge)+'</span>':'')+'</td>'+
+        (ok?'<td>'+esc(ageText(b))+(r.birth?'<br><span class="muted">'+ageAt(r.birth,today())+'歳</span>':'')+'</td><td>'+esc(histText(r.hist))+(r.histUpd?'<br><span class="muted">看護師が更新 '+jp(r.histUpd.date)+(r.histUpd.name?'（'+esc(r.histUpd.name)+'）':'')+'</span>':'')+'</td>':'<td colspan="2"><span class="badge over">基本情報が未設定</span></td>')+
+        '<td>'+esc(r.baseBy||"")+(r.baseDate?'<br><span class="muted">'+jp(r.baseDate)+'</span>':'')+'</td>'+
+        '<td style="white-space:nowrap"><button class="btn sm ghost" data-act="history" data-id="'+r.id+'">過去の記録</button> <button class="btn sm ghost" data-act="editRes" data-id="'+r.id+'">基本情報・入退所</button></td></tr>';});
+    h+='</table></div></div>';
+  });
+  var out=db.residents.filter(function(r){return !isActive(r);});
+  if(out.length){h+='<div class="card"><h3>退所した人（一覧や統計には出ません。記録は残っています）</h3><table class="t"><tr><th>氏名</th><th>入所歴</th><th></th></tr>';
+    out.forEach(function(r){h+='<tr><td>'+esc(r.name)+'</td><td>'+staysText(r)+'</td><td style="white-space:nowrap"><button class="btn sm ghost" data-act="history" data-id="'+r.id+'">過去の記録</button> <button class="btn sm" data-act="readmit" data-id="'+r.id+'">再入所を登録する</button></td></tr>';});h+='</table></div>';}
+  return h;
+}
+function staysText(r){return (r.stays||[]).length?r.stays.map(function(x,i){return (i+1)+'回目　'+jp(x.admit)+' 〜 '+(x.discharge?jp(x.discharge):'入所中');}).join('<br>'):'－';}
+function stayRow(x){return '<div class="row strow" style="margin-bottom:8px"><strong class="stn" style="min-width:56px"></strong><label class="f">入所日<input type="date" class="stA" value="'+(x.admit||"")+'"></label><label class="f">退所日（退所したときだけ）<input type="date" class="stD" value="'+(x.discharge||"")+'"></label><button class="btn sm gray" data-act="delStay">この行を消す</button></div>';}
+function renumStays(){var rows=document.querySelectorAll("#stays .strow");rows.forEach(function(e,i){e.querySelector(".stn").textContent=(i+1)+"回目";e.querySelector("[data-act=delStay]").style.visibility=rows.length>1?"visible":"hidden";});}
+function resForm(r,readmit){
+  r=r||{};var sts=(r.stays||[]).slice();if(readmit)sts.push({admit:today(),discharge:""});if(!sts.length)sts.push({admit:"",discharge:""});var hi=ITEMS.filter(function(it){return it.k==="hist";})[0],hu=r.histUpd;
+  modal('<h2>'+(r.id?"基本情報・入退所日の設定":"利用者を登録する")+'</h2>'+
+    '<h3>利用者</h3><div class="row">'+
+    '<label class="f grow">氏名<input type="text" id="rName" value="'+esc(r.name||"")+'"></label>'+
+    '<label class="f grow">ふりがな（なくてもよい）<input type="text" id="rKana" value="'+esc(r.kana||"")+'"></label></div><div class="row" style="margin-top:10px">'+
+    '<label class="f">フロア<select id="rFloor">'+FLOORS.map(function(f){return '<option'+((r.floor||(r.id?"":ui.pFloor))===f?" selected":"")+'>'+f+'</option>';}).join("")+'</select></label>'+
+    '<label class="f">居室<input type="text" id="rRoom" value="'+esc(r.room||"")+'" placeholder="例：305" style="width:120px"></label></div>'+
+    '<h3 style="margin-top:16px">入所歴（入所日・退所日）</h3><div id="stays">'+sts.map(stayRow).join("")+'</div>'+
+    '<button class="btn sm ghost" data-act="addStay">再入所を追加する（行を足す）</button>'+
+    '<p class="muted">いちばん新しい行に退所日が入ると、その日から一覧・お知らせ・統計に出なくなります。再入所のときは行を足して、新しい入所日を入れてください。過去の記録は残ります。</p>'+(readmit?'<div class="note">再入所です。下の基本情報（既往歴・入力した相談員・入力した日）も見直してください。</div>':'')+
+    '<h3 style="margin-top:16px">基本情報（入所のときに相談員が入力）</h3><div class="row">'+
+    '<label class="f">生年月日<input type="date" id="rBirth" value="'+(r.birth||"")+'"></label>'+
+    '<label class="f">年齢区分（生年月日がないとき）<select id="rAge"><option value="">生年月日から自動</option>'+ITEMS[0].opts.map(function(o){return '<option value="'+o[1]+'"'+(!r.birth&&r.ageBand===o[1]?" selected":"")+'>'+o[0]+'（'+o[1]+'点）</option>';}).join("")+'</select></label></div>'+
+    '<div class="row" style="margin-top:10px"><label class="f grow">誤嚥性肺炎の既往<select id="rHist"><option value="">（えらぶ）</option>'+hi.opts.map(function(o){return '<option value="'+o[1]+'"'+(r.hist===o[1]?" selected":"")+'>'+o[0]+'（'+o[1]+'点）</option>';}).join("")+'</select></label></div>'+
+    '<div class="row" style="margin-top:10px"><label class="f">入力した相談員<input type="text" id="rBaseBy" value="'+esc(r.baseBy||"")+'" placeholder="例：亀橋" style="width:200px"></label>'+
+    '<label class="f">入力した日<input type="date" id="rBaseDate" value="'+(r.baseDate||today())+'"></label></div>'+
+    (r.id?'<h3 style="margin-top:16px">既往歴の更新（看護師）</h3><p class="muted" style="margin:0 0 6px">入所後に既往歴が変わったときは、看護師が上の「誤嚥性肺炎の既往」を選び直し、ここに名前を入れてください。評価の画面（看護師の欄）からも更新できます。'+(hu?'<br>前回の更新：'+jp(hu.date)+(hu.name?'（'+esc(hu.name)+'）':''):'')+'</p>'+
+      '<label class="f">更新した看護師（更新したときだけ）<input type="text" id="rHistBy" value="" style="width:200px"></label>':'')+
+    '<div class="foot"><button class="btn gray" data-act="closeModal">やめる</button><button class="btn" data-act="saveRes" data-id="'+(r.id||"")+'">保存する</button></div>');
+  renumStays();
+  setTimeout(function(){var e=$("rName");if(e&&!r.id)e.focus();},50);
+}
+
+/* ===================== 設定・保存 ===================== */
+var ASK_LIST=[
+ "配点（35点満点）と境界（中リスク7点以上・高リスク14点以上）が、この施設の利用者に合っているか。根拠となる資料があるか。",
+ "合計点が低くても確認が必要な所見（強い傾眠、頻繁なむせ など）があったときの、報告先と対応の決まり。",
+ "注意所見として出す選択肢の範囲（今は、いちばん重い選択肢と、むせ・咳き込みの「頻繁」以上、OHATで2点の項目）。",
+ "高リスクの人の、定期の再評価の間隔（シートに書かれていません）。中リスクの「1〜2週間後」のどちらにするかの決め方。",
+ "「時々」「頻繁」の区別のしかた（シートに回数の決まりがありません）。",
+ "体重が「変化なし」と「1%以上の減少」の間（1%未満の減少）をどちらにするか。",
+ "OHATの合計点を0〜2点に置きかえる区切り（0〜2点・3〜5点・6点以上）が適切か。2点（病的）の項目があったときの歯科への連絡の決まり。",
+ "食事を続けてよいかどうか、急いで受診が必要かどうかの判断（このアプリでは判断しません）。"];
+var TEXT_CHANGES=[
+ "食事時間・ペース：「30分〜45分かかる」を「30分以上45分未満かかる」に直しました（45分が、1点と2点の両方に入っていたため）。点数は変えていません。",
+ "OHATスコア：「合計0〜2点［口腔衛生良好］」などの言い方をやめ、「OHAT合計点からの置きかえ」と書くようにしました。区切りと点数は変えていません。",
+ "「A、またはB」と書かれた選択肢は、どちらに該当したかを印で残せるようにしました。点数は変えていません。"];
+function vSet(){
+  var s=db.settings,np=("Notification" in window)?Notification.permission:"none";
+  var h=storeNote()+'<div class="card"><h2>データの保存</h2>'+
+     '<p>データは<strong>この端末の、このブラウザ（ホーム画面のアイコン）の中だけ</strong>に入っています。<strong>ほかの端末と自動で共有するしくみはありません。</strong>別の端末で開くと、別のデータになります。インターネットの先へ、利用者のデータを送ることもありません。</p>'+
+     '<p id="saveLine">'+saveLine()+'</p>'+
+     '<div class="row"><button class="btn" data-act="backup">控えを保存する</button><button class="btn ghost" data-act="restore">控えから元にもどす</button><button class="btn ghost" data-act="csv">評価の記録をExcel用（CSV）で保存</button><button class="btn sm gray" data-act="retrySave">今すぐ保存し直す</button></div>'+
+     '<p class="muted" style="margin-top:10px">端末の故障や閲覧データの消去にそなえて、週に1回、控えを保存してください。iPadでは、押すと共有の画面が出ます。「"ファイル"に保存」をえらぶと、控えのファイルができます。'+(s.lastBackup?'　前回の控え：'+jp(s.lastBackup):'')+'</p>'+
+     '<div class="row"><button class="btn sm gray" data-act="backupText">控えを文字で表示する</button><button class="btn sm gray" data-act="restoreText">文字から元にもどす</button>'+(hasPrev()?'<button class="btn sm gray" data-act="undoRestore">控えを読み込む前のデータにもどす</button>':'')+'</div>'+
+     '<p class="muted">控えを読み込むときは、形と値を確かめてから入れかえます。形が違うファイルは読み込まず、今のデータはそのまま残ります。</p></div>';
+  h+='<div class="card"><h2>この点数と判定について</h2><div class="info">'+noteUse()+'</div>'+
+     '<h3>医師・言語聴覚士などに確認が必要な点</h3><ol class="asklist">'+ASK_LIST.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ol>'+
+     '<h3 style="margin-top:12px">評価文で直した所（版 '+SCHEME+'）</h3><ul class="asklist">'+TEXT_CHANGES.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul>'+
+     '<p class="muted" style="margin-top:10px">OHATの8項目（口唇・舌・歯肉・粘膜・唾液・残存歯・義歯・口腔清掃・歯痛）と3段階（0＝健全・1＝やや不良・2＝病的）は、次の資料によります：松尾浩一郎・中川量晴「口腔アセスメントシートOral Health Assessment Tool日本語版(OHAT-J)の作成と信頼性，妥当性の検討」日本障害者歯科学会雑誌 37巻1号 1-7（2016年）https://www.jstage.jst.go.jp/article/jjsdh/37/1/37_1/_article/-char/ja 。OHATの合計点を0〜2点に置きかえる区切りは、この施設のシートの決まりで、上の資料にあるものではありません。</p></div>';
+  h+='<div class="card"><h2>判定の点数（境界）</h2><div class="row">'+
+     '<label class="f">中リスクは何点から<input type="number" min="1" max="34" value="'+s.mid+'" data-set="mid" style="width:110px"></label>'+
+     '<label class="f">高リスクは何点から<input type="number" min="2" max="35" value="'+s.high+'" data-set="high" style="width:110px"></label></div>'+
+     '<p class="muted">はじめの設定は、中リスク7点から・高リスク14点から（合計'+MAX+'点）です。<strong>医師・言語聴覚士などの確認なしに変えないでください。</strong>変えた境界は、これから確定する評価だけに使います。すでに確定した評価の判定は変わりません（確定したときの境界を一緒に残しています）。</p></div>';
+  h+='<div class="card"><h2>お知らせ</h2><div class="row"><label class="f">次回評価日の何日前から知らせるか<select data-set="alertDays">'+[3,5,7,10,14].map(function(n){return '<option value="'+n+'"'+(s.alertDays===n?" selected":"")+'>'+n+'日前から</option>';}).join("")+'</select></label></div>'+
+    '<p class="muted">アプリを開いたときに、評価日が近い人・過ぎた人、注意所見が未対応の人の一覧が出ます。</p>'+
+    '<h3 style="margin-top:14px">パソコンの通知（画面の右下に出るお知らせ）</h3>';
+  if(np==="none")h+='<p class="muted">このブラウザは通知に対応していません。</p>';
+  else if(np==="granted")h+='<p><span class="badge lo">✓ 通知は使えます</span>　このページを開いている間、1時間ごとに確認して知らせます。<button class="btn sm ghost" data-act="testNotify">試しに出す</button></p>';
+  else if(np==="denied")h+='<p class="muted">通知がブラウザで止められています。ブラウザの設定で、このページの通知を「許可」に変えてください。</p>';
+  else h+='<p><button class="btn ghost" data-act="askNotify">通知を使えるようにする</button></p>';
+  h+='<p class="muted">通知には氏名を出しません（人数だけ）。ページを閉じている間は通知が出ません。</p>'+
+     '<h3 style="margin-top:14px">カレンダーに入れる</h3><p><button class="btn ghost" data-act="ics">次回評価日をカレンダー用ファイルで保存</button></p>'+
+     '<p class="muted">保存したファイル（.ics）をOutlookやGoogleカレンダーで開くと、評価日が予定として入ります。予定には氏名を入れず、人数だけを入れます。</p></div>';
+  h+='<div class="card"><h2>見本データ・消去</h2><div class="row"><button class="btn ghost" data-act="sample">見本データを入れる</button><button class="btn gray" data-act="delSample">見本データだけ消す</button><button class="btn red" data-act="wipe">全部のデータを消す</button></div><p class="muted">見本データは、実在の人のデータではありません。</p></div>';
+  return h;
+}
+function saveLine(){
+  if(saveState.ok===true)return '<span class="badge lo">✓ 保存済み</span>　最後に保存した時刻：'+fmtAt(saveState.at.toISOString());
+  if(saveState.ok===false)return '<span class="badge over">！ 保存できていません</span>　'+esc(saveState.msg)+(saveState.at?'　最後に保存できた時刻：'+fmtAt(saveState.at.toISOString()):'');
+  return '<span class="badge tmp">この画面を開いてから、まだ保存していません</span>（入力や変更をすると、そのつど保存します）';
+}
+function hasPrev(){try{return localStorage.getItem(KEY_PREV)!==null;}catch(e){return false;}}
+
+/* ===================== お知らせ（ポップアップ・通知・カレンダー） ===================== */
+function dueModal(auto){
+  var d=dueLists(),n=d.over.length+d.today.length+d.soon.length;
+  if(auto&&!n&&!d.draft.length&&!d.attn.length)return;
+  var h='<h2>お知らせ</h2>';
+  function block(title,cls,list,fn){if(!list.length)return;h+='<h3 style="margin-top:12px"><span class="badge '+cls+'">'+title+'　'+list.length+'名</span></h3>';
+    list.forEach(function(s){h+='<div class="duerow"><div><strong>'+esc(s.r.name)+'</strong> <span class="muted">'+place(s.r)+'</span><br><span class="muted">'+fn(s)+'</span></div><button class="btn sm" data-act="startEval" data-id="'+s.r.id+'">'+(s.draft?"つづきを入力":"評価する")+'</button></div>';});}
+  function prevT(s){return "前回の確定 "+resText(s.res)+(s.draft?"　／　今回は入力途中 "+s.dc.n+"/"+s.dc.all:"");}
+  block("評価日を過ぎています","over",d.over,function(s){return "予定 "+jp(s.next)+"（"+(-s.dd)+"日すぎ）　"+prevT(s);});
+  block("今日が評価日です","over",d.today,prevT);
+  block("もうすぐ評価日です（"+db.settings.alertDays+"日以内）","due",d.soon,function(s){return "予定 "+jp(s.next)+"（あと"+s.dd+"日）　"+prevT(s);});
+  block("！ 注意所見の確認が終わっていません","over",d.attn,function(s){var t=[];if(s.df.length&&attnOpen(s.draft))t.push("今回の入力："+s.df.map(function(f){return f.label;}).join("、")+"（"+attnSt(s.draft)+"）");if(s.cf.length&&attnOpen(s.conf))t.push("前回の確定："+s.cf.map(function(f){return f.label;}).join("、")+"（"+attnSt(s.conf)+"）");return esc(t.join("　／　"));});
+  block("入力の途中です（判定保留）","tmp",d.draft,function(s){return "評価日 "+jp(s.draft.date)+"　"+s.dc.n+" / "+s.dc.all+" 項目　未入力："+missText(s.dc)+(s.conf?"　／　前回の確定 "+resText(s.res):"");});
+  if(!n&&!d.draft.length&&!d.attn.length)h+='<p>今、お知らせはありません。</p>';
+  if(d.none.length)h+='<p class="muted" style="margin-top:12px">今回の入所で、まだ一度も評価していない人：'+d.none.length+'名</p>';
+  h+='<div class="foot"><button class="btn ghost" data-act="goLink">「つなぐ」の画面へ</button><button class="btn" data-act="closeModal">とじる</button></div>';
+  modal(h);
+}
+function notifyDue(force){
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  var d=dueLists(),n=d.over.length+d.today.length+d.soon.length;
+  if(!n&&!force)return;
+  var body=n?("評価日を過ぎた人 "+d.over.length+"名、今日 "+d.today.length+"名、"+db.settings.alertDays+"日以内 "+d.soon.length+"名"):"今、評価日が近い人はいません。";
+  try{new Notification("誤嚥性肺炎スクリーニング",{body:body,tag:"goen-due"});}catch(e){}
+}
+function makeIcs(){
+  var by={};allStatus().forEach(function(s){if(s.next&&s.next>=today()){by[s.next]=(by[s.next]||0)+1;}});
+  var days=Object.keys(by).sort();if(!days.length){toast("これからの評価日がありません");return;}
+  var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ooyake//goen-screening//JA","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+  var stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+  days.forEach(function(d){var c=d.replace(/-/g,""),e=addDays(d,1).replace(/-/g,"");
+    L.push("BEGIN:VEVENT","UID:goen-"+c+"@ooyake-screening","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+c,"DTEND;VALUE=DATE:"+e,
+      "SUMMARY:誤嚥性肺炎スクリーニング 再評価（"+by[d]+"名）","DESCRIPTION:アプリを開いて対象の人を確認してください。",
+      "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:誤嚥性肺炎スクリーニングの再評価日です","TRIGGER:PT9H","END:VALARM","END:VEVENT");});
+  L.push("END:VCALENDAR");
+  download("goen_hyoka_yotei_"+today()+".ics",L.join("\r\n"),"text/calendar");
+}
+
+/* ===================== 履歴・印刷・書き出し ===================== */
+/* ===================== 履歴・印刷・書き出し ===================== */
+function latestDone(resId){var as=curAs(resId);for(var i=0;i<as.length;i++)if(as[i].status==="done")return as[i];return null;}
+function byText(a,rk){var b=a.by[rk]||{};return b.name?esc(b.name)+(b.date?"（"+jp(b.date).slice(5)+"）":""):(b.date?jp(b.date).slice(5):"");}
+function stayLabel(r,a){var n=(r.stays||[]).length;if(n<2)return "";var sn=stayNo(r,a.date);return sn===n?"今回の入所（"+sn+"回目）":"過去の入所（"+sn+"回目）";}
+function historyModal(resId){
+  var r=resOf(resId),as=listAs(resId),cols=as.slice(0,6).reverse();
+  var h='<h2>'+esc(r.name)+' さんの過去の記録</h2><p class="muted">'+place(r)+'　評価 '+as.length+'回（確定 '+as.filter(function(a){return a.status==="done";}).length+'回・入力途中 '+as.filter(function(a){return a.status!=="done";}).length+'回）</p>'+
+    ((r.stays||[]).length?'<div class="info"><strong>入所歴</strong><br>'+staysText(r)+'</div>':'')+spark(as);
+  if(cols.length){
+    h+='<h3>項目ごとの点数'+(as.length>6?"（新しい6回分）":"")+'</h3><p class="muted">左が古く、右が新しい評価です。↑は前の回より点が上がった（悪くなった）、↓は下がった（良くなった）しるしです。「未」は未入力で、0点ではありません。</p>'+
+       '<div style="overflow-x:auto"><table class="t"><tr><th>職種</th><th>評価項目</th>'+cols.map(function(a){var sl=stayLabel(r,a);return '<th class="num">'+jp(a.date)+(sl?'<br><span class="muted">'+sl+'</span>':'')+'<br>'+(a.status==="done"?'確定':'入力途中')+'</th>';}).join("")+'</tr>';
+    ROLES.forEach(function(ro){
+      var its=ITEMS.filter(function(it){return it.role===ro.k;});
+      its.forEach(function(it,i){
+        var mx=maxOf(it);
+        h+='<tr>'+(i===0?'<td rowspan="'+(its.length+1)+'"><strong>'+ro.name+'</strong></td>':'')+'<td>'+esc(it.label)+' <span class="muted">（'+mx+'点まで）</span></td>'+cols.map(function(a,ci){
+          var v=a.answers[it.k],ok=validAns(it,v),pv=ci>0?cols[ci-1].answers[it.k]:null,pok=ci>0&&validAns(it,pv);
+          return '<td class="num'+(!ok||v===0?'':(v===mx?' c2':' c1'))+'">'+(ok?v:'未')+(ok&&pok&&v!==pv?(v>pv?' ↑':' ↓'):'')+'</td>';}).join("")+'</tr>';
+      });
+      h+='<tr><td class="muted">評価した人（日）</td>'+cols.map(function(a){return '<td class="num muted">'+(byText(a,ro.k)||"－")+'</td>';}).join("")+'</tr>';
+    });
+    h+='<tr class="sum"><td colspan="2">合計（'+MAX+'点まで）</td>'+cols.map(function(a){var x=resultOf(a),c=calc(a);return '<td class="num">'+(x?(x.total==null?"記録なし":x.total):'保留<br><span class="muted">入力ずみ '+c.n+'/'+c.all+'</span>')+'</td>';}).join("")+'</tr>';
+    h+='<tr class="sum"><td colspan="2">判定（確定したときの結果）</td>'+cols.map(function(a){var x=resultOf(a);return '<td class="num">'+(x?(x.level?LV[x.level].mark+' '+LV[x.level].name:"判定の記録なし"):"判定保留")+'</td>';}).join("")+'</tr>';
+    h+='<tr><td colspan="2">使った基準</td>'+cols.map(function(a){var x=resultOf(a);return '<td class="num muted">'+(x?(x.crit?"中"+x.crit.mid+"・高"+x.crit.high+"点から":"当時の基準不明"):"－")+'</td>';}).join("")+'</tr>';
+    h+='<tr><td colspan="2">いまの基準での参考</td>'+cols.map(function(a){var x=resultOf(a);return '<td class="num muted">'+(x&&x.ref?LV[x.ref].name:"－")+'</td>';}).join("")+'</tr>';
+    h+='<tr><td colspan="2">！ 注意所見</td>'+cols.map(function(a){var f=findingsOf(a);return '<td class="num'+(f.length?' c2':'')+'">'+(f.length?f.length+'件<br><span class="muted">'+esc(attnSt(a))+'</span>':'なし')+'</td>';}).join("")+'</tr>';
+    h+='<tr><td colspan="2">次回評価日</td>'+cols.map(function(a){return '<td class="num">'+jp(a.nextDate)+'</td>';}).join("")+'</tr></table></div>';
+  }
+  h+='<h3 style="margin-top:14px">評価の一覧</h3><div style="overflow-x:auto"><table class="t"><tr><th>評価日</th><th>入所</th><th>状態</th><th>合計</th><th>判定</th><th>注意所見</th><th>次回</th><th>メモ</th><th></th></tr>';
+  as.forEach(function(a){var x=resultOf(a),c=calc(a),f=findingsOf(a),sl=stayLabel(r,a);
+    h+='<tr><td>'+jp(a.date)+'</td><td>'+(sl||(stayNo(r,a.date)?"今回の入所":"－"))+'</td><td>'+(x?'確定<br><span class="muted">'+fmtAt(x.at)+'</span>':'<span class="badge tmp">入力途中</span>')+'</td>'+
+      '<td>'+(x?'<strong>'+(x.total==null?"記録なし":x.total)+'</strong> / '+MAX:'保留（'+c.n+'/'+c.all+'）')+'</td><td>'+(x?resBadge(x):'<span class="badge tmp">判定保留</span>')+'</td>'+
+      '<td>'+(f.length?f.map(function(q){return esc(q.label);}).join("、")+'<br><span class="muted">'+esc(attnSt(a))+'</span>':"なし")+'</td><td>'+jp(a.nextDate)+'</td><td>'+esc(a.memo||"")+'</td>'+
+      '<td style="white-space:nowrap"><button class="btn sm ghost" data-act="detail" data-id="'+a.id+'">くわしく</button> <button class="btn sm ghost" data-act="editAs" data-id="'+a.id+'">'+(x?"取り消して直す":"つづきを入力")+'</button></td></tr>';});
+  h+='</table></div>';
+  var ls=db.links.filter(function(l){return l.residentId===resId;}).sort(function(a,b){return b.createdAt-a.createdAt;});
+  if(ls.length){h+='<h3 style="margin-top:14px">ミールラウンド・STカンファレンスの記録</h3><div style="overflow-x:auto"><table class="t"><tr><th>種類</th><th>状況</th><th>日</th><th>担当者</th><th>相談したこと</th><th>結果・助言</th></tr>';
+    ls.forEach(function(l){h+='<tr><td>'+LT[l.type]+'</td><td>'+(l.status==="done"?"実施した":"予定")+'</td><td>'+jp(l.status==="done"?l.doneDate:l.planned)+'</td><td>'+esc(l.owner||"")+'</td><td>'+esc(l.memo||"")+'</td><td>'+esc(l.result||"")+'</td></tr>';});
+    h+='</table></div>';}
+  h+='<div class="foot"><button class="btn ghost" data-act="printHist" data-id="'+resId+'">印刷</button><button class="btn" data-act="closeModal">とじる</button></div>';
+  modal(h,true);
+}
+function spark(as){
+  var pts=as.filter(function(a){return a.status==="done"&&resultOf(a).total!=null;}).slice().reverse();if(pts.length<2)return "";
+  var W=660,H=150,L=34,R=12,T=10,B=24,iw=W-L-R,ih=H-T-B,s=db.settings;
+  function x(i){return L+(pts.length===1?iw/2:iw*i/(pts.length-1));}
+  function y(v){return T+ih*(1-v/MAX);}
+  var g='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;margin-bottom:10px" role="img" aria-label="合計点の移り変わり">';
+  g+='<rect x="'+L+'" y="'+y(MAX)+'" width="'+iw+'" height="'+(y(s.high)-y(MAX))+'" fill="#f6eceb"/><rect x="'+L+'" y="'+y(s.high)+'" width="'+iw+'" height="'+(y(s.mid)-y(s.high))+'" fill="#f6f0e3"/><rect x="'+L+'" y="'+y(s.mid)+'" width="'+iw+'" height="'+(y(0)-y(s.mid))+'" fill="#ecf2ed"/>';
+  [0,s.mid,s.high,MAX].forEach(function(v){g+='<text x="'+(L-6)+'" y="'+(y(v)+4)+'" font-size="11" text-anchor="end" fill="#5f6a70">'+v+'</text>';});
+  g+='<polyline fill="none" stroke="#2b3338" stroke-width="2" points="'+pts.map(function(a,i){return x(i)+","+y(resultOf(a).total);}).join(" ")+'"/>';
+  pts.forEach(function(a,i){var t=resultOf(a).total;g+='<circle cx="'+x(i)+'" cy="'+y(t)+'" r="4" fill="#2b3338"/><text x="'+x(i)+'" y="'+(y(t)-8)+'" font-size="12" font-weight="700" text-anchor="middle" fill="#2b3338">'+t+'</text><text x="'+x(i)+'" y="'+(H-6)+'" font-size="11" text-anchor="'+(i===0?"start":(i===pts.length-1?"end":"middle"))+'" fill="#5f6a70">'+jp(a.date).slice(5)+'</text>';});
+  return g+'</svg><p class="muted" style="margin:-6px 0 10px">確定した評価の合計点です。色の帯は、いまの境界（'+critText(critNow())+'）です。</p>';
+}
+function detailText(a,it){
+  var d=(a.detail||{})[it.k];if(!d)return "";var ps=partsOf(it,a.answers[it.k]),t=[];
+  ps.forEach(function(p,i){if(d.parts&&d.parts[i])t.push(p);});
+  return (t.length?"該当："+t.join("／"):"")+(d.note?(t.length?"　":"")+"見たこと："+d.note:"");
+}
+function ohatText(a){
+  var o=a.ohatItems||{},rec=ohatRec(a);
+  return "OHAT合計 "+((a.ohatTotal===""||a.ohatTotal==null)?"未入力":a.ohatTotal+"点")+"　項目ごと："+(rec.n?OHAT_ITEMS.map(function(x){var v=o[x[0]];return x[1]+" "+((v===0||v===1||v===2)?v:"未記録");}).join("、"):"未記録");
+}
+function sheetHtml(a){
+  var r=resOf(a.residentId),c=calc(a),x=resultOf(a),f=findingsOf(a),sl=stayLabel(r,a),t=a.attn||{};
+  var h='<h1>誤嚥性肺炎リスク 1次スクリーニングシート</h1><p>氏名：<strong>'+esc(r.name)+'</strong>　'+place(r)+(sl?'　'+sl:'')+'　評価日：'+jp(a.date)+'</p>';
+  if(x)h+='<p>状態：<strong>確定</strong>（'+fmtAt(x.at)+'）　合計：<strong>'+(x.total==null?"記録なし":x.total+' / '+MAX+'点')+'</strong>　判定：<strong>'+(x.level?LV[x.level].name:"判定の記録なし")+'</strong>　使った基準：'+critText(x.crit)+(x.crit&&x.crit.scheme?'（評価文の版 '+esc(x.crit.scheme)+'）':'')+'</p>'+refNote(x);
+  else h+='<p>状態：<strong>入力途中・判定保留</strong>　入力ずみ '+c.n+' / '+c.all+' 項目（未入力：'+missText(c)+'）。未入力は0点ではありません。判定は出していません。</p>';
+  h+='<p>次回評価日（定期）：'+jp(a.nextDate)+(a.nextReason?'　理由：'+esc(a.nextReason):'')+'</p>';
+  if(a.nextLog&&a.nextLog.length)h+='<p class="muted">次回評価日の変更：'+a.nextLog.map(function(n){return fmtAt(n.at)+' '+jp(n.from)+' → '+jp(n.to)+'（'+esc(n.reason)+(n.by?'・'+esc(n.by):'')+'）';}).join("　／　")+'</p>';
+  h+='<table class="t"><tr><th>職種</th><th>評価した人</th><th>評価した日</th><th>評価項目</th><th>あてはまるもの</th><th>点</th><th>補足の記録</th></tr>';
+  ROLES.forEach(function(ro){var its=ITEMS.filter(function(it){return it.role===ro.k;}),b=a.by[ro.k]||{};
+    its.forEach(function(it,i){var v=a.answers[it.k],o=validAns(it,v)?optOf(it,v):null;
+      h+='<tr>'+(i===0?'<td rowspan="'+its.length+'">'+ro.name+'</td><td rowspan="'+its.length+'">'+esc(b.name||"")+'</td><td rowspan="'+its.length+'">'+(b.date?jp(b.date):"")+'</td>':'')+
+         '<td>'+esc(it.label)+'</td><td>'+(o?esc(o[0]):"（未入力）")+'</td><td>'+(o?o[1]:"")+'</td><td>'+esc(it.ohat?ohatText(a):detailText(a,it))+'</td></tr>';});});
+  h+='</table>';
+  h+='<p><strong>！ 注意所見（合計点とは別に確認）：</strong>'+(f.length?'</p>'+findList(f)+'<p>確認状況：'+esc(attnSt(a))+'　報告先：'+esc(t.reportTo||"未記入")+'　担当者：'+esc(t.owner||"未記入")+'　対応期限：'+jp(t.due)+(t.note?'　メモ：'+esc(t.note):''):'なし')+'</p>';
+  if(x&&x.level)h+='<p>シートに書かれている対応：'+esc(LV[x.level].act)+'</p>';
+  if(a.memo)h+='<p>メモ：'+esc(a.memo)+'</p>';
+  if(a.revisions&&a.revisions.length)h+='<p class="muted">確定を取り消した記録：'+a.revisions.map(function(v){return fmtAt(v.at)+' に確定（'+v.total+'点 '+LV[v.level].name+'）→ '+fmtAt(v.unconfirmedAt)+' に取り消し';}).join("　／　")+'</p>';
+  h+='<p class="muted">この点数と判定は、施設内で確認の順番をそろえるための目安です。診断ではなく、食事の安全を保証するものでもありません。OHATの欄の点数は、OHAT合計点をこの施設のシートの決まりで置きかえたものです。</p>';
+  return h;
+}
+/* ===================== 統計 ===================== */
+function pct(n,d){return d?Math.round(n*1000/d)/10:0;}
+function avg(arr){return arr.length?Math.round(arr.reduce(function(s,v){return s+v;},0)*10/arr.length)/10:null;}
+function barH(p,cls){return '<div class="bar"><i class="'+(cls||"")+'" style="width:'+Math.max(0,Math.min(100,p))+'%"></i></div>';}
+function statRows(){
+  var rs=activeRes().filter(function(r){return !ui.floorF||r.floor===ui.floorF;});
+  return rs.map(function(r){var a=latestDone(r.id);return {r:r,a:a,x:a?resultOf(a):null,c:a?calc(a):null};});
+}
+function vStats(){
+  var rows=statRows();
+  var h='<div class="card"><div class="row"><h2 class="grow" style="margin:0">統計（'+jp(today())+' 現在）</h2>'+
+    '<select data-chg="floorF"><option value="">全フロア</option>'+FLOORS.map(function(f){return '<option'+(ui.floorF===f?" selected":"")+'>'+f+'</option>';}).join("")+'</select>'+
+    '<button class="btn ghost" data-act="printStats">印刷</button></div>'+
+    '<p class="muted" style="margin:8px 0 0">今いる利用者それぞれの、今回の入所でいちばん新しい「確定した評価」で数えています。判定は、確定したときに残した結果です（いまの境界で計算し直していません）。入力途中の評価は、どの区分にも入れていません。</p></div>';
+  if(!rows.length)return h+'<div class="card muted">利用者がいません。</div>';
+  return h+statsBody(rows);
+}
+function statsBody(rows){
+  var s=db.settings,N=rows.length,done=rows.filter(function(x){return x.a;}),D=done.length,cnt={hi:0,mid:0,lo:0,nolv:0,none:N-D};
+  var withT=done.filter(function(x){return x.x.total!=null;}),totals=withT.map(function(x){return x.x.total;});
+  done.forEach(function(x){if(x.x.level)cnt[x.x.level]++;else cnt.nolv++;});
+  var st=rows.map(function(x){return statusOf(x.r);}),over=st.filter(function(x){return x.due==="over";}).length,
+      drafts=st.filter(function(x){return x.draft;}).length,attn=st.filter(function(x){return x.attn;}).length,
+      unk=done.filter(function(x){return !x.x.crit;}).length,diff=done.filter(function(x){return x.x.crit&&!sameCrit(x.x.crit);}).length;
+  var h='<div class="card"><h3>全体</h3><div class="kpi">'+
+    '<div><span>利用者</span><b>'+N+'名</b></div><div><span>確定した評価がある人</span><b>'+D+'名（'+pct(D,N)+'%）</b></div>'+
+    '<div><span>平均点（確定）</span><b>'+(totals.length?avg(totals)+'点':'－')+'</b></div><div><span>いちばん高い点（確定）</span><b>'+(totals.length?Math.max.apply(null,totals)+'点':'－')+'</b></div>'+
+    '<div><span>入力途中の人（判定保留）</span><b>'+drafts+'名</b></div><div><span>注意所見が未対応の人</span><b>'+attn+'名</b></div>'+
+    '<div><span>評価日を過ぎている人</span><b>'+over+'名</b></div><div><span>再入所の人（2回目以上）</span><b>'+rows.filter(function(x){return (x.r.stays||[]).length>1;}).length+'名</b></div></div>'+
+    ((unk||diff)?'<p class="muted" style="margin:10px 0 0">'+(unk?'確定したときの基準が残っていない評価（当時の基準不明）：'+unk+'名。':'')+(diff?'いまの境界（'+critText(critNow())+'）と違う境界で確定した評価：'+diff+'名。':'')+'どちらも、確定したときの判定のまま数えています。</p>':'')+'</div>';
+  h+='<div class="card"><h3>確定した結果ごとの人数</h3><table class="t"><tr><th>区分</th><th class="num">人数</th><th class="num">割合</th><th style="width:45%"></th></tr>';
+  var kinds=[["hi","▲ 高リスク"],["mid","◆ 中リスク"],["lo","● 低リスク"]];if(cnt.nolv)kinds.push(["nolv","－ 確定したが判定の記録なし"]);kinds.push(["none","－ 確定した評価なし（入力途中をふくむ）"]);
+  kinds.forEach(function(t){h+='<tr><td>'+t[1]+'</td><td class="num">'+cnt[t[0]]+'名</td><td class="num">'+pct(cnt[t[0]],N)+'%</td><td>'+barH(pct(cnt[t[0]],N),t[0]==="nolv"?"none":t[0])+'</td></tr>';});
+  h+='</table><p class="muted" style="margin:8px 0 0">いまの境界：'+critText(critNow())+'。'+noteUse()+'</p></div>';
+  h+='<div class="card"><h3>フロアごと</h3><div style="overflow-x:auto"><table class="t"><tr><th>フロア</th><th class="num">利用者</th><th class="num">▲高</th><th class="num">◆中</th><th class="num">●低</th><th class="num">確定なし</th><th class="num">入力途中</th><th class="num">注意所見（未対応）</th><th class="num">平均点</th></tr>';
+  FLOORS.forEach(function(f){var fr=activeRes().filter(function(r){return r.floor===f;}),c={hi:0,mid:0,lo:0,none:0,draft:0,attn:0},ts=[];
+    fr.forEach(function(r){var q=statusOf(r);if(q.draft)c.draft++;if(q.attn)c.attn++;if(!q.conf||!q.res.level){c.none++;}else c[q.res.level]++;if(q.res&&q.res.total!=null)ts.push(q.res.total);});
+    h+='<tr><td>'+f+'</td><td class="num">'+fr.length+'</td><td class="num">'+c.hi+'</td><td class="num">'+c.mid+'</td><td class="num">'+c.lo+'</td><td class="num">'+c.none+'</td><td class="num">'+c.draft+'</td><td class="num">'+c.attn+'</td><td class="num">'+(ts.length?avg(ts):"－")+'</td></tr>';});
+  h+='</table></div></div>';
+  var full=done.filter(function(x){return x.c.complete;}),F=full.length;
+  if(F){
+    var its=ITEMS.map(function(it){var mx=maxOf(it),vs=full.map(function(x){return x.a.answers[it.k];});
+      return {it:it,mx:mx,avg:avg(vs),pos:vs.filter(function(v){return v>=1;}).length,top:vs.filter(function(v){return v===mx;}).length};});
+    its.sort(function(a,b){return b.pos-a.pos||b.avg-a.avg;});
+    h+='<div class="card"><h3>項目ごと（1点以上がついた人が多い順）</h3><p class="muted">16項目が全部入っている確定した評価（'+F+'名）で数えています。未入力を0点として数えることはしていません。</p><div style="overflow-x:auto"><table class="t"><tr><th>職種</th><th>評価項目</th><th class="num">1点以上の人</th><th class="num">割合</th><th style="width:26%"></th><th class="num">いちばん重い点の人</th><th class="num">平均点</th></tr>';
+    its.forEach(function(x){h+='<tr><td>'+roleOf(x.it.role).name+'</td><td>'+esc(x.it.label)+'</td><td class="num">'+x.pos+'名</td><td class="num">'+pct(x.pos,F)+'%</td><td>'+barH(pct(x.pos,F))+'</td><td class="num">'+x.top+'名</td><td class="num">'+x.avg+' / '+x.mx+'</td></tr>';});
+    h+='</table></div></div>';
+    h+='<div class="card"><h3>職種ごとの平均点</h3><table class="t"><tr><th>職種</th><th class="num">平均点</th><th class="num">満点</th><th class="num">満点に対する割合</th><th style="width:35%"></th></tr>';
+    ROLES.forEach(function(ro){var mx=ITEMS.filter(function(it){return it.role===ro.k;}).reduce(function(t,it){return t+maxOf(it);},0);
+      var av=avg(full.map(function(x){return x.c.byRole[ro.k].pts;}));
+      h+='<tr><td>'+ro.name+'</td><td class="num">'+av+'</td><td class="num">'+mx+'</td><td class="num">'+pct(av,mx)+'%</td><td>'+barH(pct(av,mx))+'</td></tr>';});
+    h+='</table></div>';
+  }
+  var ids={};rows.forEach(function(x){ids[x.r.id]=1;});
+  var t0=today().slice(0,7)+"-01";
+  h+='<div class="card"><h3>月ごとの移り変わり（6か月）</h3><p class="muted">その月に確定した評価の数です。同じ人をその月に2回以上評価したときは、人数と判定はその月の最後の評価で数えます。判定は確定したときの結果です。</p><div style="overflow-x:auto"><table class="t"><tr><th>月</th><th class="num">確定した回数</th><th class="num">確定した人数</th><th class="num">▲高</th><th class="num">◆中</th><th class="num">●低</th><th class="num">平均点</th></tr>';
+  for(var i=5;i>=0;i--){var ms=addMonths(t0,-i).slice(0,7),inM=db.assessments.filter(function(a){return a.status==="done"&&ids[a.residentId]&&a.date.slice(0,7)===ms;});
+    var last={};inM.forEach(function(a){var p=last[a.residentId];if(!p||a.date>p.date||(a.date===p.date&&a.createdAt>p.createdAt))last[a.residentId]=a;});
+    var c2={hi:0,mid:0,lo:0},ts2=[];Object.keys(last).forEach(function(k){var q=resultOf(last[k]);if(q.level)c2[q.level]++;if(q.total!=null)ts2.push(q.total);});
+    h+='<tr><td>'+(+ms.slice(0,4))+'年'+(+ms.slice(5))+'月</td><td class="num">'+inM.length+'</td><td class="num">'+Object.keys(last).length+'</td><td class="num">'+c2.hi+'</td><td class="num">'+c2.mid+'</td><td class="num">'+c2.lo+'</td><td class="num">'+(ts2.length?avg(ts2):"－")+'</td></tr>';}
+  h+='</table></div></div>';
+  var lk=db.links.filter(function(l){return ids[l.residentId];});
+  function n(t,stt){return lk.filter(function(l){return l.type===t&&l.status===stt;}).length;}
+  var hiRows=done.filter(function(x){return x.x.level==="hi";}),hiSt=hiRows.filter(function(x){return db.links.some(function(l){return l.residentId===x.r.id&&l.type==="st"&&(l.status==="open"||(l.doneDate&&l.doneDate>=x.a.date));});}).length;
+  var ac={};ATTN_ST.forEach(function(k){ac[k]=0;});st.forEach(function(q){[q.draft,q.conf].forEach(function(a){if(a&&findingsOf(a).length)ac[attnSt(a)]++;});});
+  h+='<div class="card"><h3>注意所見の確認状況</h3><table class="t"><tr>'+ATTN_ST.map(function(k){return '<th class="num">'+k+'</th>';}).join("")+'</tr><tr>'+ATTN_ST.map(function(k){return '<td class="num">'+ac[k]+'件</td>';}).join("")+'</tr></table>'+
+     '<p class="muted" style="margin:6px 0 0">今回の入力（途中）と、前回の確定の両方を、評価ごとに1件と数えています。</p></div>';
+  h+='<div class="card"><h3>ミールラウンド・STカンファレンス</h3><table class="t"><tr><th>種類</th><th class="num">今の対象</th><th class="num">実施した件数（累計）</th></tr>'+
+     '<tr><td>ミールラウンド</td><td class="num">'+n("meal","open")+'名</td><td class="num">'+n("meal","done")+'件</td></tr>'+
+     '<tr><td>STカンファレンス</td><td class="num">'+n("st","open")+'名</td><td class="num">'+n("st","done")+'件</td></tr></table>'+
+     '<p style="margin:10px 0 0">確定した結果が高リスクの '+hiRows.length+'名のうち、STカンファレンスにつないだ人：<strong>'+hiSt+'名'+(hiRows.length?'（'+pct(hiSt,hiRows.length)+'%）':'')+'</strong></p>'+
+     '<p class="muted" style="margin:4px 0 0">「つないだ人」は、今の対象に入っている人と、いちばん新しい確定した評価の日以降に実施した人です。</p></div>';
+  return h;
+}
+function doPrint(html){$("printArea").innerHTML=html;try{window.print();}catch(e){toast("この開き方では印刷できません");}}
+function download(name,text,type){
+  if(isIOS&&navigator.share&&navigator.canShare){ /* ホーム画面のアプリではふつうの保存が動かないため、共有の画面を使う */
+    var cands=[[name,type],[name.replace(/\.[a-z]+$/,"")+".txt","text/plain"]];
+    for(var i=0;i<cands.length;i++){var f=null;try{f=new File([text],cands[i][0],{type:cands[i][1]});}catch(e){}
+      if(f&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(function(){toast("共有の画面を閉じました。「ファイルに保存」をえらんだときは保存されています");}).catch(function(){});return true;}}
+    modal('<h2>この端末では、ファイルで保存できません</h2><p>「設定・保存」の「控えを文字で表示する」を使ってください。</p><div class="foot"><button class="btn" data-act="closeModal">とじる</button></div>');return false;
+  }
+  try{var blob=new Blob([text],{type:type+";charset=utf-8"}),u=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},500);toast("保存しました："+name);return true;}
+  catch(e){toast("この開き方では保存できません");return false;}
+}
+function csv(){
+  var head=["氏名","フロア","居室","入所回数","入所日","退所日","評価日","状態","確定日時"].concat(ITEMS.map(function(it){return it.label;}))
+    .concat(["OHAT合計","OHAT項目ごと","入力ずみ項目数","合計点","判定（確定したときの結果）","使った基準","いまの基準での参考","注意所見","注意所見の確認状況","報告先","担当者","対応期限","注意所見メモ","次回評価日","次回評価日の理由","補足の記録"])
+    .concat(ROLES.map(function(r){return "評価した人("+r.name+")";})).concat(ROLES.map(function(r){return "評価した日("+r.name+")";})).concat(["メモ"]);
+  var rows=[head];
+  db.assessments.slice().sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(a){var r=resOf(a.residentId);if(!r)return;var c=calc(a),x=resultOf(a),f=findingsOf(a),t=a.attn||{};
+    var sy=stayAt(r,a.date),o=a.ohatItems||{},rec=ohatRec(a);
+    var sup=ITEMS.map(function(it){var d=it.ohat?"":detailText(a,it);return d?it.label+"［"+d+"］":"";}).filter(Boolean).join("；");
+    rows.push([r.name,r.floor||"",r.room||"",stayNo(r,a.date)||"",sy.admit||"",sy.discharge||"",a.date,x?"確定":"入力途中・判定保留",x?fmtAt(x.at):""]
+      .concat(ITEMS.map(function(it){var v=a.answers[it.k];return validAns(it,v)?v:"";}))   /* 未入力は空欄（0とは書かない） */
+      .concat([(a.ohatTotal==null?"":a.ohatTotal),rec.n?OHAT_ITEMS.map(function(q){var v=o[q[0]];return q[1]+"="+((v===0||v===1||v===2)?v:"未記録");}).join("／"):"未記録",c.n+"/"+c.all,
+               x?(x.total==null?"":x.total):"",x?(x.level?LV[x.level].name:"判定の記録なし"):"判定保留",x?critText(x.crit):"",x&&x.ref?LV[x.ref].name:"",
+               f.map(function(q){return q.label+"："+q.text;}).join("；"),f.length?attnSt(a):"",t.reportTo||"",t.owner||"",t.due||"",t.note||"",a.nextDate||"",a.nextReason||"",sup])
+      .concat(ROLES.map(function(ro){return (a.by[ro.k]||{}).name||"";})).concat(ROLES.map(function(ro){return (a.by[ro.k]||{}).date||"";})).concat([a.memo||""]));});
+  var text=rows.map(function(row){return row.map(function(v){v=String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",");}).join("\r\n");
+  download("goen_screening_"+today()+".csv","﻿"+text,"text/csv");
+}
+
+/* ===================== 見本データ（実在の人のデータではありません） ===================== */
+function sample(quiet){
+  var t=today(),names=[["見本　一郎","本館3階","305"],["見本　花子","本館2階","212"],["見本　次郎","新館3階","318"],["見本　梅子","本館4階","401"],["見本　三郎","新館2階","207"],["見本　松子","本館3階","311"]];
+  /* 並び：年齢,既往,食事時間,挙動,食後,むせ,声,OHAT,喀痰,姿勢,覚醒,運動,唾液,食形態,体重,水分 */
+  var sets=[
+    {ans:[1,4,1,1,1,2,1,1,1,1,1,1,1,1,1,1],oh:4,date:-13,next:1},
+    {ans:[2,2,1,0,1,1,1,1,0,1,0,1,0,1,0,1],oh:3,date:-16,next:-2},
+    {ans:[0,0,0,0,0,1,0,0,0,0,2,0,0,0,1,0],oh:1,date:-25,next:5},   /* 合計は低いが、覚醒レベルがいちばん重い選択肢 */
+    {ans:[1,4,2,2,1,3,2,2,2,2,1,2,1,2,1,1],oh:7,date:-9,next:5},
+    {ans:[2,0,1,1,0,null,null,null,null,1,1,1,0,null,null,null],oh:"",date:-1,next:null},
+    null];
+  var who={base:"見本 相談員",kaigo:"見本 介護",nurse:"見本 看護",reha:"見本 リハ",nutri:"見本 栄養"};
+  function mk(r,ans,oh,dOff,nOff,cOff){
+    var a=newAssessment(r.id);a.date=addDays(t,dOff);a.ohatTotal=oh;a.nextDate=nOff==null?"":addDays(t,nOff);a.nextManual=nOff!=null;a.createdAt=Date.now()+cOff;
+    ITEMS.forEach(function(it,j){if(ans[j]!=null)a.answers[it.k]=ans[j];});
+    var c=calc(a);ROLES.forEach(function(ro){if(c.byRole[ro.k].n===c.byRole[ro.k].all)a.by[ro.k]={name:who[ro.k],date:a.date};});
+    a.by.base={name:r.baseBy,date:r.baseDate};
+    if(c.complete&&a.nextDate){a.snap=makeSnap(a,new Date(toDate(a.date).getTime()+10*3600000).toISOString());a.status="done";a.total=a.snap.total;a.level=a.snap.level;a.doneAt=toDate(a.date).getTime();}
+    db.assessments.push(a);return a;
+  }
+  names.forEach(function(n,i){
+    var s=sets[i],ad=addDays(t,-(45+i*20));
+    var r={id:uid(),name:n[0],kana:"",floor:n[1],room:n[2],birth:"",active:true,sample:true,admit:i===5?addDays(t,-2):ad,discharge:"",
+      ageBand:s?s.ans[0]:1,hist:s?s.ans[1]:0,baseBy:"見本 相談員",baseDate:i===5?addDays(t,-2):ad};
+    setStays(r,i===0?[{admit:addDays(t,-200),discharge:addDays(t,-120)},{admit:ad,discharge:""}]:[{admit:r.admit,discharge:""}]);db.residents.push(r);
+    if(!s)return;
+    if(i===3){mk(r,[1,4,1,1,0,1,1,1,1,1,0,1,0,1,0,0],4,-37,-23,-9);mk(r,[1,4,1,1,1,2,1,1,1,1,1,1,1,1,1,1],5,-23,-9,-5);}
+    mk(r,s.ans,s.oh,s.date,s.next,i);
+    if(i===3)mk(r,[1,4,null,null,null,3,null,null,null,null,null,null,null,null,null,null],"",0,null,50);   /* 前回は確定した高リスク。今回は入力途中 */
+    if(i===0)mk(r,[1,2,1,0,0,1,1,0,1,1,0,1,0,1,0,0],2,-150,-136,-20);                                      /* 過去の入所（1回目）のときの評価 */
+  });
+  var ok=save();if(!quiet){okToast("見本データを入れました");go("home");}
+  return ok;
+}
+function delSample(){
+  var ids={};db.residents.forEach(function(r){if(r.sample)ids[r.id]=1;});
+  db.residents=db.residents.filter(function(r){return !ids[r.id];});
+  db.assessments=db.assessments.filter(function(a){return !ids[a.residentId];});
+  db.links=db.links.filter(function(l){return !ids[l.residentId];});
+  save();okToast("見本データを消しました");render();
+}
+
+/* ===================== ポップアップ ===================== */
+function modal(html,wide){$("modal").style.maxWidth=wide?"1000px":"";$("modal").innerHTML=html;$("overlay").classList.add("show");}
+function closeModal(){$("overlay").classList.remove("show");$("modal").innerHTML="";}
+function ask(msg,yes,fn){modal('<h2>確認</h2><p>'+msg+'</p><div class="foot"><button class="btn gray" data-act="closeModal">やめる</button><button class="btn red" id="askYes">'+yes+'</button></div>');$("askYes").onclick=function(){closeModal();fn();};}
+
+/* ===================== 操作の受け取り ===================== */
+function jumpTo(id){
+  var el=$(id);if(!el)return;
+  var sec=el.closest(".sec");if(sec&&sec.classList.contains("closed")){sec.classList.remove("closed");ui.open[sec.id.replace("sec_","")]=true;}
+  el.scrollIntoView({block:"start",behavior:"auto"});
+  el.classList.add("flash");setTimeout(function(){el.classList.remove("flash");},1600);
+}
+function setOhat(a){ /* OHAT：8項目を全部記録したら、合計点はその合計。置きかえの点（0〜2点）は合計点から決まる */
+  var rec=ohatRec(a);if(rec.n===rec.all)a.ohatTotal=rec.sum;
+  var b=ohatBand(a.ohatTotal);if(b===null)delete a.answers.ohat;else{a.answers.ohat=b;touchRole(a,"ohat");}
+}
+function changeNextModal(a){
+  modal('<h2>次回の評価日を変更する</h2><p><strong>'+esc(resOf(a.residentId).name)+'</strong> さん　評価日 '+jp(a.date)+'　今の次回評価日：<strong>'+jp(a.nextDate)+'</strong></p>'+
+    '<div class="row"><label class="f">新しい次回評価日<input type="date" id="cnDate" value="'+(a.nextDate||"")+'"></label><label class="f">変更した人<input type="text" id="cnBy" placeholder="例：山田" style="width:160px"></label></div>'+
+    '<label class="f" style="margin-top:10px">変更した理由（かならず書きます）<input type="text" id="cnWhy" placeholder="例：入院のため延期"></label>'+
+    '<p class="muted">確定した評価の内容は変わりません。変更の記録（いつ・どの日からどの日へ・理由）を残します。</p>'+
+    '<div class="foot"><button class="btn gray" data-act="closeModal">やめる</button><button class="btn" data-act="saveNext" data-id="'+a.id+'">変更する</button></div>');
+}
+document.addEventListener("click",function(e){
+  var tb=e.target.closest("[data-tab]");if(tb){if(tb.getAttribute("data-tab")==="eval"&&ui.tab==="eval")ui.evalId=null;go(tb.getAttribute("data-tab"));return;}
+  if(e.target===$("overlay")){closeModal();return;}
+  var el=e.target.closest("[data-act]");if(!el)return;
+  var act=el.getAttribute("data-act"),id=el.getAttribute("data-id"),t=el.getAttribute("data-t"),a,l;
+  switch(act){
+    case "showDue":dueModal(false);break;
+    case "closeModal":closeModal();break;
+    case "lvF":ui.lvF=(ui.lvF===el.getAttribute("data-v")&&ui.lvF!=="all")?"all":el.getAttribute("data-v");render();break;
+    case "addRes":resForm();break;
+    case "editRes":resForm(resOf(id));break;
+    case "saveRes":
+      var nm=$("rName").value.trim(),bi=$("rBirth").value,ab=$("rAge").value,hs=$("rHist").value,bb=$("rBaseBy").value.trim();
+      if(!nm){toast("氏名を入れてください");break;}
+      if(!bi&&ab===""){toast("生年月日か年齢区分を入れてください");break;}
+      if(hs===""){toast("誤嚥性肺炎の既往をえらんでください");break;}
+      if(!bb){toast("入力した相談員の名前を入れてください");break;}
+      var sts2=[],bad="";document.querySelectorAll("#stays .strow").forEach(function(e2){var x={admit:e2.querySelector(".stA").value,discharge:e2.querySelector(".stD").value};if(x.admit||x.discharge)sts2.push(x);});
+      sts2.sort(function(x,y){return (x.admit||"")<(y.admit||"")?-1:1;});
+      sts2.forEach(function(x,i){if(!x.admit)bad="退所日がある行には、入所日も入れてください";else if(x.discharge&&x.discharge<x.admit)bad="退所日が入所日より前になっています";
+        else if(i<sts2.length-1&&!x.discharge)bad="前の入所の退所日を入れてください";else if(i<sts2.length-1&&sts2[i+1].admit<x.discharge)bad="入所の期間が重なっています";});
+      if(bad){toast(bad);break;}
+      var r=id?resOf(id):{id:uid()},nh=+hs,hb=$("rHistBy")?$("rHistBy").value.trim():"";
+      r.name=nm;r.kana=$("rKana").value.trim();r.floor=$("rFloor").value;r.room=$("rRoom").value.trim();
+      setStays(r,sts2);r.active=true;
+      r.birth=bi;r.ageBand=bi?bandOf({birth:bi},today()):+ab;
+      if(id&&hb)r.histUpd={name:hb,date:today()};
+      r.hist=nh;r.baseBy=bb;r.baseDate=$("rBaseDate").value||today();
+      if(!id)db.residents.push(r);
+      db.assessments.forEach(function(x){if(x.residentId===r.id&&x.status!=="done"){baseInto(x,r,true);autoNext(x);}});   /* 確定した評価には触らない */
+      save();closeModal();okToast(isActive(r)?"保存しました":"保存しました（退所として一覧から外れます）");render();break;
+    case "pFloor":ui.pFloor=el.getAttribute("data-v")==="*"?null:el.getAttribute("data-v");render();break;
+    case "readmit":resForm(resOf(id),true);break;
+    case "addStay":$("stays").insertAdjacentHTML("beforeend",stayRow({admit:"",discharge:""}));renumStays();break;
+    case "delStay":el.closest(".strow").remove();renumStays();break;
+    case "startEval":closeModal();startEval(id);break;
+    case "closeEval":ui.evalId=null;go("home");break;
+    case "toggleSec":var k=el.getAttribute("data-k");ui.open[k]=ui.open[k]===false;$("sec_"+k).classList.toggle("closed",ui.open[k]===false);break;
+    case "jumpQ":jumpTo("q_"+el.getAttribute("data-k"));break;
+    case "jumpTo":jumpTo(el.getAttribute("data-to"));break;
+    case "clearQ":a=asOf(ui.evalId);if(!a||a.status==="done")break;var qk=el.getAttribute("data-k");delete a.answers[qk];if(a.detail&&a.detail[qk])a.detail[qk].parts=[];autoNext(a);save();
+      var box=$("q_"+qk);box.querySelectorAll(".opt").forEach(function(o){o.classList.remove("on");var i=o.querySelector("input");if(i)i.checked=false;});
+      var dq=$("dt_"+qk);if(dq)dq.innerHTML="";updScore();break;
+    case "setNext":a=asOf(ui.evalId);if(!a||a.status==="done")break;a.nextDate=el.getAttribute("data-v");a.nextManual=true;a.nextAuto=false;$("nextDate").value=a.nextDate;save();updScore();break;
+    case "finish":finish();break;
+    case "unconfirm":a=asOf(id);if(!a||a.status!=="done")break;
+      ask("確定を取り消して、入力途中にもどします。取り消す前の合計点・判定・基準・日時は、記録に残します。もう一度確定するまで、この評価の判定は「保留」になります。","取り消して直す",function(){unconfirm(a);save();ui.evalId=a.id;ui.open={};go("eval");});break;
+    case "changeNext":a=asOf(id);if(a&&a.status==="done")changeNextModal(a);break;
+    case "saveNext":a=asOf(id);if(!a)break;var nd=vDate($("cnDate").value),why=$("cnWhy").value.trim();
+      if(!nd){toast("新しい日を入れてください");break;}if(!why){toast("変更した理由を書いてください");break;}
+      if(nd===a.nextDate){toast("日が変わっていません");break;}
+      a.nextLog=(a.nextLog||[]).concat([{at:new Date().toISOString(),from:a.nextDate||"",to:nd,reason:why,by:$("cnBy").value.trim()}]).slice(-30);a.nextDate=nd;
+      save();closeModal();okToast("次回の評価日を変更しました");render();break;
+    case "quickLink":addLink(id,t);closeModal();okToast(LT[t]+"の対象に入れました");render();break;
+    case "togLink":
+      var ex=openLinks(id).filter(function(x){return x.type===t;})[0];
+      if(ex){db.links=db.links.filter(function(x){return x!==ex;});save();okToast("対象からはずしました");}else{addLink(id,t);okToast(LT[t]+"の対象に入れました");}
+      render();if(el.getAttribute("data-m"))linkModal(id);break;
+    case "linkModal":linkModal(id);break;
+    case "goLink":closeModal();go("link");break;
+    case "delLink":l=linkOf(id);ask(esc(resOf(l.residentId).name)+" さんを"+LT[l.type]+"の対象からはずしますか。","はずす",function(){db.links=db.links.filter(function(x){return x!==l;});save();render();});break;
+    case "doneLink":l=linkOf(id);
+      modal('<h2>'+LT[l.type]+'を実施した</h2><p><strong>'+esc(resOf(l.residentId).name)+'</strong> さん</p><label class="f">実施した日<input type="date" id="dDate" value="'+(l.planned||today())+'"></label>'+
+        '<label class="f" style="margin-top:10px">結果・もらった助言（食事姿勢、食形態、一口量、食前の体操など）<textarea id="dRes"></textarea></label>'+
+        '<div class="foot"><button class="btn gray" data-act="closeModal">やめる</button><button class="btn" data-act="saveDone" data-id="'+id+'">記録する</button></div>');break;
+    case "saveDone":l=linkOf(id);l.status="done";l.doneDate=vDate($("dDate").value)||today();l.result=$("dRes").value.trim();save();closeModal();ui.linkShowDone=true;okToast("記録しました");render();break;
+    case "togDone":ui.linkShowDone=!ui.linkShowDone;render();break;
+    case "history":historyModal(id);break;
+    case "detail":a=asOf(id);modal(sheetHtml(a).replace("<h1>","<h2>").replace("</h1>","</h2>")+'<div class="foot"><button class="btn ghost" data-act="printAs" data-id="'+id+'">印刷</button>'+(a.status==="done"?'<button class="btn ghost" data-act="changeNext" data-id="'+id+'">次回の評価日を変更する</button>':'')+'<button class="btn gray" data-act="history" data-id="'+a.residentId+'">過去の記録へもどる</button><button class="btn" data-act="closeModal">とじる</button></div>',true);break;
+    case "printHist":var hmEl=$("modal").cloneNode(true);hmEl.querySelectorAll("button,.foot").forEach(function(b){b.remove();});doPrint(hmEl.innerHTML.replace("<h2>","<h1>").replace("</h2>","</h1>"));break;
+    case "printStats":doPrint('<h1>誤嚥性肺炎リスク スクリーニング 統計（'+jp(today())+' 現在'+(ui.floorF?"・"+ui.floorF:"")+'）</h1>'+statsBody(statRows()));break;
+    case "printAs":doPrint(sheetHtml(asOf(id)));break;
+    case "editAs":a=asOf(id);if(!a)break;
+      if(a.status==="done"){ask("この評価は確定しています。直すには、確定を取り消して入力途中にもどします。取り消す前の合計点・判定・基準・日時は、記録に残します。","取り消して直す",function(){unconfirm(a);save();ui.evalId=id;ui.open={};go("eval");});}
+      else{closeModal();ui.evalId=id;ui.open={};go("eval");}
+      break;
+    case "printList":
+      var ls=filtered(allStatus()),ph='<h1>誤嚥性肺炎リスク スクリーニング一覧（'+jp(today())+' 現在）</h1><table class="t"><tr><th>氏名</th><th>フロア・居室</th><th>前回の確定結果（今回の入所）</th><th>確定した評価日</th><th>今回の入力状況</th><th>注意所見</th><th>次回評価日</th><th>次の対応・担当者・期限</th></tr>';
+      ls.forEach(function(s){
+        var at=[];if(s.df.length)at.push("今回の入力："+s.df.map(function(f){return f.label;}).join("、")+"（"+attnSt(s.draft)+"）");if(s.cf.length)at.push("前回の確定："+s.cf.map(function(f){return f.label;}).join("、")+"（"+attnSt(s.conf)+"）");
+        var nx=openLinks(s.r.id).map(function(x){return LT[x.type]+(x.planned?" "+jp(x.planned):"")+(x.owner?" "+x.owner:"");});
+        [s.draft,s.conf].forEach(function(q){if(q&&q.attn&&findingsOf(q).length&&(q.attn.owner||q.attn.due))nx.push("注意所見の対応 "+(q.attn.owner||"")+(q.attn.due?" 期限"+jp(q.attn.due):""));});
+        ph+='<tr><td>'+esc(s.r.name)+'</td><td>'+place(s.r)+'</td><td>'+(s.conf?esc(resText(s.res))+(s.res.crit?"":"（当時の基準不明）"):"確定した評価なし")+'</td><td>'+(s.conf?jp(s.conf.date):"－")+'</td><td>'+(s.draft?"入力途中・判定保留 "+s.dc.n+"/"+s.dc.all:"入力中の評価なし")+'</td><td>'+esc(at.join(" ／ ")||"なし")+'</td><td>'+jp(s.next)+'</td><td>'+esc(nx.join("、"))+'</td></tr>';});
+      doPrint(ph+'</table><p>この点数と判定は、施設内で確認の順番をそろえるための目安です。診断ではなく、食事の安全を保証するものでもありません。</p>');break;
+    case "printLink":
+      var ll=db.links.filter(function(x){return x.type===t&&x.status==="open"&&resOf(x.residentId);}),lh='<h1>'+LT[t]+' 対象者（'+jp(today())+' 現在）</h1><table class="t"><tr><th>氏名</th><th>フロア・居室</th><th>前回の確定結果</th><th>注意所見</th><th>予定日</th><th>担当者</th>'+(t==="st"?"<th>動画</th>":"")+'<th>相談したいこと</th><th>結果・助言（記入欄）</th></tr>';
+      ll.forEach(function(x){var r2=resOf(x.residentId),s2=statusOf(r2);lh+='<tr><td>'+esc(r2.name)+'</td><td>'+place(r2)+'</td><td>'+(s2.conf?esc(resText(s2.res)):"確定した評価なし")+(s2.draft?"<br>今回は入力途中":"")+'</td><td>'+esc(s2.df.concat(s2.cf).map(function(f){return f.label;}).join("、")||"なし")+'</td><td>'+jp(x.planned)+'</td><td>'+esc(x.owner||"")+'</td>'+(t==="st"?"<td>"+(x.video?"準備ずみ":"まだ")+"</td>":"")+'<td>'+esc(x.memo||"")+'</td><td style="width:26%;height:48px"></td></tr>';});
+      doPrint(lh+'</table>');break;
+    case "printAttn":
+      var pa='<h1>注意所見の確認・報告（'+jp(today())+' 現在）</h1><table class="t"><tr><th>氏名</th><th>フロア・居室</th><th>評価</th><th>注意所見</th><th>確認状況</th><th>報告先</th><th>担当者</th><th>対応期限</th><th>メモ</th></tr>';
+      allStatus().forEach(function(s){[[s.draft,"今回の入力（途中）"],[s.conf,"前回の確定"]].forEach(function(p){var q=p[0];if(!q||!attnOpen(q))return;var tt=q.attn||{};
+        pa+='<tr><td>'+esc(s.r.name)+'</td><td>'+place(s.r)+'</td><td>'+p[1]+'<br>'+jp(q.date)+'</td><td>'+findingsOf(q).map(function(f){return esc(f.label)+'：'+esc(f.text);}).join('<br>')+'</td><td>'+esc(attnSt(q))+'</td><td>'+esc(tt.reportTo||"")+'</td><td>'+esc(tt.owner||"")+'</td><td>'+jp(tt.due)+'</td><td>'+esc(tt.note||"")+'</td></tr>';});});
+      doPrint(pa+'</table><p>このアプリは、緊急度や食事の可否を判断しません。</p>');break;
+    case "askNotify":try{Notification.requestPermission().then(function(){render();notifyDue(true);});}catch(er){toast("通知を使えませんでした");}break;
+    case "testNotify":notifyDue(true);break;
+    case "ics":makeIcs();break;
+    case "retrySave":if(save()){toast("保存しました");render();}else toast("まだ保存できていません");break;
+    case "backup":
+      if(download("goen_screening_hikae_"+today()+".json",JSON.stringify(db),"application/json")){db.settings.lastBackup=today();save();if(ui.tab==="home"||ui.tab==="set")setTimeout(render,50);}
+      break;
+    case "backupText":modal('<h2>控えを文字で表示する</h2><p>下の文字を全部コピーして、メモなどに貼り付けて保存します。氏名と健康の情報が入っています。取り扱いに注意してください。</p><textarea id="bkText" readonly style="height:180px;font-size:12px">'+esc(JSON.stringify(db))+'</textarea><div class="foot"><button class="btn ghost" data-act="copyBk">全部コピーする</button><button class="btn" data-act="closeModal">とじる</button></div>');break;
+    case "copyBk":var bt=$("bkText");bt.focus();bt.select();try{navigator.clipboard.writeText(bt.value).then(function(){db.settings.lastBackup=today();save();toast("コピーしました");},function(){toast("コピーできませんでした。文字を長押しして、コピーしてください");});}catch(er){toast("文字を長押しして、コピーしてください");}break;
+    case "restoreText":modal('<h2>文字から元にもどす</h2><p>保存しておいた控えの文字を、下に貼り付けてください。形と値を確かめてから、入れかえるかどうかを聞きます。</p><textarea id="rsText" style="height:180px;font-size:12px"></textarea><div class="foot"><button class="btn gray" data-act="closeModal">やめる</button><button class="btn" data-act="doRestoreText">確かめる</button></div>');break;
+    case "doRestoreText":restoreFrom($("rsText").value);break;
+    case "restore":$("fileIn").click();break;
+    case "applyRestore":applyRestore();break;
+    case "undoRestore":
+      var pv=null;try{pv=localStorage.getItem(KEY_PREV);}catch(er){}
+      var pd=null;try{pd=pv?JSON.parse(pv):null;}catch(er){}
+      var vv=pd?validateData(pd):{ok:false};
+      if(!vv.ok){toast("読み込む前のデータが見つかりません");break;}
+      ask("控えを読み込む前のデータ（利用者 "+vv.data.residents.length+"名・評価 "+vv.data.assessments.length+"件）にもどします。","もどす",function(){db=vv.data;try{localStorage.removeItem(KEY_PREV);}catch(er){}save();ui.evalId=null;okToast("もどしました");go("home");});break;
+    case "dlBroken":if(brokenRaw!=null)download("goen_screening_yomenai_"+today()+".txt",brokenRaw,"text/plain");break;
+    case "newStart":ask("読めなかった元のデータは使わずに、何も入っていない状態から始めます。元のデータは、先に「読めなかったデータを書き出す」で残してください。","新しく始める",function(){saveBlocked=false;loadError="";db=blank();save();okToast("新しく始めました");go("home");});break;
+    case "hideWarn":loadWarn=[];render();break;
+    case "csv":csv();break;
+    case "sample":if(saveBlocked){toast("先に、画面の上の案内を見てください");break;}sample();break;
+    case "delSample":delSample();break;
+    case "wipe":ask("全部のデータ（利用者・評価・つなぐ記録）を消します。元にもどせません。先に控えを保存してください。","全部消す",function(){db=blank();save();ui.evalId=null;okToast("消しました");go("home");});break;
+  }
+});
+document.addEventListener("change",function(e){
+  var el=e.target,a;
+  if(el.getAttribute("data-q")){a=asOf(ui.evalId);if(!a||a.status==="done")return;var k=el.getAttribute("data-q"),it=itemOf(k),nv=+el.value;
+    if(!validAns(it,nv))return;
+    if(a.answers[k]!==nv&&a.detail&&a.detail[k])a.detail[k].parts=[];   /* 選択肢を変えたら、どちらに該当したかの印は付け直す */
+    a.answers[k]=nv;touchRole(a,k);if(k==="hist")histToRes(a);autoNext(a);save();
+    $("q_"+k).querySelectorAll(".opt").forEach(function(o){o.classList.toggle("on",o.querySelector("input").checked);});
+    var dq=$("dt_"+k);if(dq)dq.innerHTML=dtHtml(a,it);updScore();return;}
+  if(el.getAttribute("data-dp")){a=asOf(ui.evalId);if(!a||a.status==="done")return;var dk=el.getAttribute("data-dp"),di=+el.getAttribute("data-i");
+    a.detail=a.detail||{};var d0=a.detail[dk]||{parts:[],note:""};d0.parts[di]=el.checked;for(var z=0;z<d0.parts.length;z++)d0.parts[z]=!!d0.parts[z];a.detail[dk]=d0;save();return;}
+  if(el.getAttribute("data-oi")){a=asOf(ui.evalId);if(!a||a.status==="done")return;a.ohatItems=a.ohatItems||{};
+    if(el.value==="")delete a.ohatItems[el.getAttribute("data-oi")];else a.ohatItems[el.getAttribute("data-oi")]=+el.value;
+    setOhat(a);autoNext(a);save();updScore();return;}
+  if(el.getAttribute("data-fld")){a=asOf(ui.evalId);if(!a||a.status==="done")return;var f=el.getAttribute("data-fld");
+    if(f==="nextDate"){a.nextDate=vDate(el.value);a.nextManual=!!a.nextDate;a.nextAuto=false;if(!a.nextDate)autoNext(a);}
+    else a[f]=el.value;
+    save();updScore();return;}
+  if(el.getAttribute("data-byd")){a=asOf(ui.evalId);if(!a||a.status==="done")return;var bk=el.getAttribute("data-byd");a.by[bk]=Object.assign({},a.by[bk],{date:vDate(el.value)});syncDate(a);save();updScore();return;}
+  if(el.getAttribute("data-at")){a=asOf(el.getAttribute("data-ata"));if(!a)return;var af=el.getAttribute("data-at");
+    a.attn=Object.assign({status:ATTN_ST[0],reportTo:"",owner:"",due:"",note:""},a.attn||{});
+    a.attn[af]=af==="due"?vDate(el.value):(af==="status"?(ATTN_ST.indexOf(el.value)>=0?el.value:ATTN_ST[0]):el.value);
+    save();if(af==="status"){updBell();if(ui.tab==="link")render();}return;}
+  if(el.getAttribute("data-chg")){ui[el.getAttribute("data-chg")]=el.value;render();return;}
+  if(el.getAttribute("data-set")){var sk=el.getAttribute("data-set"),v=parseInt(el.value,10);
+    if(isNaN(v)){render();return;}
+    if(sk==="alertDays"){db.settings.alertDays=v;save();okToast("変更しました");render();return;}
+    if(sk==="mid"&&(v<1||v>=db.settings.high)){toast("中リスクは、高リスクより小さい点にしてください");render();return;}
+    if(sk==="high"&&(v<=db.settings.mid||v>MAX)){toast("高リスクは、中リスクより大きい点にしてください");render();return;}
+    if(v===db.settings[sk]){render();return;}
+    var nc={mid:db.settings.mid,high:db.settings.high};nc[sk]=v;
+    modal('<h2>確認</h2><p>判定の境界を「'+critText(nc)+'」に変えます。</p><p>この境界は、医師・言語聴覚士などの確認を受けてから変えてください。変えた境界は、<strong>これから確定する評価だけ</strong>に使います。すでに確定した評価の判定は変わりません。</p>'+
+      '<div class="foot"><button class="btn gray" id="setNo">やめる</button><button class="btn red" id="setYes">変える</button></div>');
+    $("setNo").onclick=function(){closeModal();render();};
+    $("setYes").onclick=function(){closeModal();db.settings[sk]=v;db.assessments.forEach(function(x){if(x.status!=="done")autoNext(x);});save();okToast("変更しました");render();};
+    return;}
+  if(el.getAttribute("data-lk")){var l=linkOf(el.getAttribute("data-lk")),lf=el.getAttribute("data-lf");l[lf]=lf==="video"?el.value==="1":(lf==="planned"?vDate(el.value):el.value);save();return;}
+  if(el.id==="fileIn"&&el.files[0]){var fr=new FileReader();fr.onload=function(){restoreFrom(fr.result);};fr.onerror=function(){toast("このファイルは読めませんでした。今のデータはそのままです");};fr.readAsText(el.files[0]);el.value="";}
+});
+document.addEventListener("input",function(e){
+  var el=e.target,a;
+  if(el.getAttribute("data-inp")==="q"){ui.q=el.value.trim();var box=$("resList");if(box){var ls=filtered(allStatus());box.innerHTML=ls.length?ls.map(resRow).join(""):'<div class="card muted">あてはまる利用者はいません。</div>';}return;}
+  if(el.getAttribute("data-ohat")){a=asOf(ui.evalId);if(!a||a.status==="done"||el.readOnly)return;var n=vInt(el.value,0,16);
+    a.ohatTotal=n===null?"":n;setOhat(a);autoNext(a);save();updScore();return;}
+  if(el.getAttribute("data-dn")){a=asOf(ui.evalId);if(!a||a.status==="done")return;var nk=el.getAttribute("data-dn");a.detail=a.detail||{};var d1=a.detail[nk]||{parts:[],note:""};d1.note=el.value;a.detail[nk]=d1;save();return;}
+  if(el.getAttribute("data-by")){a=asOf(ui.evalId);if(!a||a.status==="done")return;var rk=el.getAttribute("data-by");a.by[rk]=Object.assign({},a.by[rk],{name:el.value.trim()});if(rk==="nurse"){var rr=resOf(a.residentId),la=rr?listAs(rr.id)[0]:null;if(rr&&rr.histUpd&&rr.histUpd.date===today()&&la&&la.id===a.id)rr.histUpd.name=el.value.trim();}save();updScore();return;}
+  if(el.getAttribute("data-fld")==="memo"||el.getAttribute("data-fld")==="nextReason"){a=asOf(ui.evalId);if(!a||a.status==="done")return;a[el.getAttribute("data-fld")]=el.value;save();return;}
+  if(el.getAttribute("data-at")&&el.type==="text"){a=asOf(el.getAttribute("data-ata"));if(!a)return;a.attn=Object.assign({status:ATTN_ST[0],reportTo:"",owner:"",due:"",note:""},a.attn||{});a.attn[el.getAttribute("data-at")]=el.value;save();return;}
+  if(el.getAttribute("data-lk")&&el.type==="text"){var l=linkOf(el.getAttribute("data-lk"));l[el.getAttribute("data-lf")]=el.value;save();}
+});
+document.addEventListener("focusout",function(e){
+  var el=e.target;if(el.getAttribute&&el.getAttribute("data-ohat")){var a=asOf(ui.evalId);if(a)el.value=a.ohatTotal===""||a.ohatTotal==null?"":a.ohatTotal;}
+});
+/* 入力する欄が、上の名前の帯や下の点数の帯にかくれないようにする */
+document.addEventListener("focusin",function(e){
+  var el=e.target;if(!el||!el.matches||!el.matches("input,select,textarea")||!$("main").contains(el))return;
+  setTimeout(function(){
+    var r=el.getBoundingClientRect(),sb=$("scorebar"),wb=document.querySelector(".whobar");
+    var bottom=window.innerHeight-((sb&&sb.style.display!=="none")?sb.offsetHeight:0)-8,top=$("tabs").offsetHeight+(wb?wb.offsetHeight:0)+8;
+    if(r.bottom>bottom)window.scrollBy(0,r.bottom-bottom+12);else if(r.top<top)window.scrollBy(0,r.top-top-12);
+  },250);
+});
+/* 控えの読み込み。形と値を確かめ、結果を見せてから入れかえる。確かめが通らないときは、今のデータに触らない */
+var pendingRestore=null;
+function restoreFrom(text){
+  var d=null;try{d=JSON.parse(String(text).replace(/^﻿/,"").trim());}catch(er){}
+  if(d===null){modal('<h2>読み込めませんでした</h2><p>控えの形になっていません（文字が途中で切れている、別の種類のファイル など）。<strong>今のデータは、そのまま残っています。</strong></p><div class="foot"><button class="btn" data-act="closeModal">とじる</button></div>');return;}
+  var v=validateData(d);
+  if(!v.ok){modal('<h2>読み込めませんでした</h2><p>控えの中身が正しくありません。<strong>今のデータは、そのまま残っています。</strong></p><ul>'+v.errors.slice(0,8).map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul><div class="foot"><button class="btn" data-act="closeModal">とじる</button></div>');return;}
+  pendingRestore=v;
+  var old=v.data.assessments.filter(function(a){return a.status==="done"&&!a.snap;}).length;
+  modal('<h2>控えの内容を確かめました</h2><p>利用者 <strong>'+v.data.residents.length+'名</strong>・評価 <strong>'+v.data.assessments.length+'件</strong>（確定 '+v.data.assessments.filter(function(a){return a.status==="done";}).length+'件）・つなぐ記録 '+v.data.links.length+'件</p>'+
+    (old?'<p class="muted">前の版で確定した評価が '+old+'件あります。確定したときの基準が残っていないため、「当時の基準不明」と表示します（判定そのものは、残っている記録のまま使います）。</p>':'')+
+    (v.warns.length?'<div class="note"><strong>正しくない値がありました。</strong>その部分は未入力として読み込みます。<ul style="margin:6px 0 0;padding-left:20px">'+v.warns.slice(0,10).map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+(v.warns.length>10?'<li>ほか '+(v.warns.length-10)+'件</li>':'')+'</ul></div>':'<p class="muted">正しくない値は見つかりませんでした。</p>')+
+    '<p>今のデータ（利用者 '+db.residents.length+'名・評価 '+db.assessments.length+'件）を、この控えの内容に入れかえます。今のデータは、取り消し用に1回分だけ残します。</p>'+
+    '<div class="foot"><button class="btn gray" data-act="closeModal">やめる（今のデータのまま）</button><button class="btn red" data-act="applyRestore">入れかえる</button></div>');
+}
+function applyRestore(){
+  var v=pendingRestore;pendingRestore=null;if(!v){closeModal();return;}
+  try{localStorage.setItem(KEY_PREV,JSON.stringify(db));}catch(er){}
+  db=v.data;saveBlocked=false;loadError="";loadWarn=[];ui.evalId=null;
+  var ok=save();closeModal();okToast("控えの内容に入れかえました");go("home");return ok;
+}
+/* 職種ごとの「評価した日」。はじめて点を入れた日に今日の日付が入る */
+function touchRole(a,itemKey){
+  var rk=ITEMS.filter(function(it){return it.k===itemKey;})[0].role;
+  if((a.by[rk]||{}).date)return;
+  a.by[rk]=Object.assign({},a.by[rk],{date:today()});var e=$("byd_"+rk);if(e)e.value=a.by[rk].date;syncDate(a);
+}
+/* 評価日＝職種ごとの評価した日のうち、いちばん新しい日 */
+function syncDate(a){
+  var m="";ROLES.forEach(function(r){var d=(a.by[r.k]||{}).date;if(d&&d>m)m=d;});
+  if(!m||m===a.date)return;
+  a.date=m;var rr0=resOf(a.residentId);if(rr0&&rr0.birth){var b0=bandOf(rr0,m);if(b0!==null)a.answers.age=b0;}var e=$("asDate");if(e)e.textContent=jp(m);autoNext(a,true);
+}
+function noBy(a){ /* 評価した人・評価した日が入っていない職種（基本情報は名前なしでもよい） */
+  return ROLES.filter(function(r){var b=a.by[r.k]||{};return r.k!=="base"&&(!b.name||!b.date);}).map(function(r){return r.name;});
+}
+/* 次回評価日の自動入力。シートに間隔が書かれている低リスク（月1回）だけ自動で入れる。
+   中リスク（1〜2週間後）と高リスク（間隔の定めなし）は、職員がえらぶ。自分で決めた日は変えない */
+function autoNext(a){
+  if(a.status==="done")return;
+  var c=calc(a),nd=$("nextDate"),isCur=ui.evalId===a.id;
+  if(a.nextManual&&a.nextDate)return;
+  if(c.complete&&levelOf(c.total)==="lo"){a.nextDate=addMonths(a.date,1);a.nextAuto=true;}
+  else if(a.nextAuto){a.nextDate="";a.nextAuto=false;}
+  if(nd&&isCur)nd.value=a.nextDate||"";
+}
+
+/* ===================== はじまり ===================== */
+updSave();
+if(fresh&&!loadError)sample(true); /* はじめて開いたときは見本データを入れておく */
+render();
+dueModal(true);
+notifyDue(false);
+setInterval(function(){updBell();notifyDue(false);},60*60*1000);
+</script>
+</body>
+</html>
