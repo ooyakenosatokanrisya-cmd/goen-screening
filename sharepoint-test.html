@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://login.microsoftonline.com https://graph.microsoft.com; frame-src 'self' https://login.microsoftonline.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>SharePoint接続テスト</title>
+<style>body{margin:0;background:#f4f7fa;color:#143047;font:16px/1.6 system-ui,sans-serif}main{margin:7vh auto;padding:24px;max-width:560px;background:white;border-radius:14px}button{font:inherit;padding:10px 16px;margin:4px 4px 4px 0;border:1px solid #235e8c;border-radius:8px;background:#235e8c;color:white}button:disabled{opacity:.5}#status{padding:12px;background:#eef4f9;overflow-wrap:anywhere}</style>
+<main><h1>SharePoint 接続テスト</h1><p>架空の記録だけを送ります。利用者情報を入力する欄はありません。</p>
+<button disabled id="login" type="button">職場アカウントでサインイン</button>
+<button disabled id="run" type="button">架空の1件を保存して確認</button>
+<p id="status" role="status" aria-live="polite">初期化中です。</p></main>
+<script type="module" src="./sharepoint-test.js"></script></html>
